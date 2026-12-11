@@ -71,6 +71,59 @@ that no longer appear in the file, since anything absent from the payload is des
 
 See [Getting Started](GETTING_STARTED.md) for the local equivalents.
 
+### Seeding staging
+
+No SSH tunnel is needed: the seed goes through the public API. The only hurdle is the
+secret. The staging `SEED_SECRET` is a write-only GitHub environment secret, so read it from
+the `.env` that the deploy packs into the Beanstalk source bundle.
+
+1. Log in to AWS:
+
+   ```bash
+   aws sso login --profile aws-eccc
+   export AWS_PROFILE=aws-eccc AWS_REGION=eu-north-1
+   ```
+
+2. Load the secret from the deployed bundle into your shell, without printing it:
+
+   ```bash
+   APP=eccc-hudson-bay-lowlands-staging
+   VERSION=$(aws elasticbeanstalk describe-environments --environment-names "$APP-env" \
+     --query 'Environments[0].VersionLabel' --output text)
+   read -r BUCKET KEY <<< "$(aws elasticbeanstalk describe-application-versions \
+     --application-name "$APP" --version-labels "$VERSION" \
+     --query 'ApplicationVersions[0].SourceBundle.[S3Bucket,S3Key]' --output text)"
+   BUNDLE=$(mktemp)
+   aws s3 cp "s3://$BUCKET/$KEY" "$BUNDLE" --quiet
+   SEED_SECRET=$(unzip -p "$BUNDLE" .env | sed -n 's/^SEED_SECRET=//p')
+   rm "$BUNDLE"
+   ```
+
+   In the console, the same file is under Elastic Beanstalk > Applications >
+   `eccc-hudson-bay-lowlands-staging` > Application versions: download the deployed version
+   and open `.env`.
+
+3. Seed from the repo root:
+
+   ```bash
+   curl -X POST https://staging.eccc.dev-vizzuality.com/api/seed \
+     -H "Content-Type: application/json" \
+     -H "X-Seed-Secret: $SEED_SECRET" \
+     -d @data-processing/src/datasets/metadata.json
+   ```
+
+   A `200` returns `{"status": "success", "counts": {...}}`; `403` means the secret is wrong.
+
+4. Check that the layers are served. The list is paginated, so compare `total` with the
+   number of layers in `metadata.json`:
+
+   ```bash
+   curl -s https://staging.eccc.dev-vizzuality.com/api/layers | jq .total
+   ```
+
+Seed the version of `metadata.json` that matches the deployed release tag, so the payload
+validates against the schema staging is running.
+
 ## Manual Deployment
 
 The workflow supports `workflow_dispatch` for manual triggers:
