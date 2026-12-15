@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { booleanPointInPolygon, point } from "@turf/turf";
 import { useAtom } from "jotai";
-import { type FC, useCallback, useEffect, useMemo, useState } from "react";
+import { type FC, Fragment, useCallback, useEffect, useMemo } from "react";
 import { useMap } from "react-map-gl/mapbox";
 import {
   MapStatus,
@@ -12,20 +12,14 @@ import {
   useSyncLayersSettings,
 } from "@/app/[locale]/url-store";
 import {
-  Carousel,
-  type CarouselApi,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import {
   type InteractiveLayerEntry,
   interactiveLayerAtom,
 } from "@/containers/map/store";
 import RasterPointTooltip from "@/containers/map/tooltip/components/raster-point";
 import MapPopup from "@/containers/map/tooltip/popup";
 import MapPopupItem from "@/containers/map/tooltip/popup/item";
+import TooltipRow from "@/containers/map/tooltip/row";
+import { isCompactEntry, orderEntries } from "@/containers/map/tooltip/utils";
 import { useHblAreaRaw } from "@/hooks/use-hbl-area";
 import { useApiTranslation } from "@/i18n/api-translation";
 import { API } from "@/lib/api";
@@ -362,7 +356,7 @@ const MapTooltip = () => {
       latitude={interactiveLayer.latitude}
       onClose={() => setInteractiveLayer(null)}
     >
-      <MultiLayerCarousel
+      <MultiLayerList
         layers={interactiveLayers}
         longitude={interactiveLayer.longitude}
         latitude={interactiveLayer.latitude}
@@ -398,69 +392,45 @@ const LayerEntryContent: FC<{
   );
 };
 
-const MultiLayerCarousel: FC<{
+const MultiLayerList: FC<{
   layers: InteractiveLayerEntry[];
   longitude: number;
   latitude: number;
 }> = ({ layers, longitude, latitude }) => {
   const { getTranslation } = useApiTranslation();
-  const [api, setApi] = useState<CarouselApi>();
-  const [contentHeight, setContentHeight] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const updateHeight = () => {
-      const slide = api.slideNodes()[api.selectedScrollSnap()];
-      if (slide) setContentHeight(slide.scrollHeight);
-    };
-
-    updateHeight();
-    api.on("select", updateHeight);
-    api.on("reInit", updateHeight);
-
-    return () => {
-      api.off("select", updateHeight);
-      api.off("reInit", updateHeight);
-    };
-  }, [api]);
 
   return (
-    <Carousel setApi={setApi}>
-      <div
-        className="overflow-hidden transition-[height] duration-300 ease-in-out"
-        style={contentHeight !== null ? { height: contentHeight } : undefined}
-      >
-        <CarouselContent className="ml-0 items-start">
-          {layers.map((layer) => (
-            <CarouselItem key={layer.layerId} className="pl-0">
+    <div className="flex flex-col gap-3">
+      {orderEntries(layers).map((layer, index) => {
+        const title = getTranslation(layer.layerTitle);
+        const content = (
+          <LayerEntryContent
+            layer={layer}
+            longitude={longitude}
+            latitude={latitude}
+          />
+        );
+
+        return (
+          <Fragment key={layer.layerId}>
+            {index > 0 && (
+              <div
+                aria-hidden="true"
+                className="h-px bg-linear-to-r from-[#1a253d1a] to-[#4563a31a]"
+              />
+            )}
+            {isCompactEntry(layer) ? (
+              <TooltipRow title={title}>{content}</TooltipRow>
+            ) : (
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold leading-6">
-                  {getTranslation(layer.layerTitle)}
-                </h3>
-                <LayerEntryContent
-                  layer={layer}
-                  longitude={longitude}
-                  latitude={latitude}
-                />
+                <h3 className="text-sm font-bold leading-6">{title}</h3>
+                {content}
               </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </div>
-      <div className="flex items-center justify-end gap-1">
-        <CarouselPrevious
-          variant="ghost"
-          size="icon"
-          className="static translate-x-0 translate-y-0 size-7 rounded-sm"
-        />
-        <CarouselNext
-          variant="ghost"
-          size="icon"
-          className="static translate-x-0 translate-y-0 size-7 rounded-sm"
-        />
-      </div>
-    </Carousel>
+            )}
+          </Fragment>
+        );
+      })}
+    </div>
   );
 };
 

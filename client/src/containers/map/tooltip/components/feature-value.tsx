@@ -27,7 +27,7 @@ const FeatureValueTooltip: FC<FeatureValueTooltipProps> = ({
   const color = matchedItem?.color ?? matchedItem?.["fill-color"];
 
   return (
-    <p className="flex items-center gap-1.5 text-sm font-semibold leading-5">
+    <p className="flex items-center gap-1.5 text-sm font-medium leading-5">
       {color && (
         <span
           className="size-2.5 shrink-0 rounded-full"
