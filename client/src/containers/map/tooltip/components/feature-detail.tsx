@@ -33,17 +33,17 @@ const FeatureDetailTooltip: FC<FeatureDetailTooltipProps> = ({
   });
 
   return (
-    <dl className="grid grid-cols-2 gap-x-2 gap-y-3">
+    <dl className="grid grid-cols-[100px_minmax(0,1fr)] items-baseline gap-x-2 gap-y-3">
       {items.map((item) => {
         if (!item.value) return null;
 
         return (
           <Fragment key={item.key}>
-            <dt className="uppercase text-xs font-bold leading-4 text-muted-foreground flex flex-col justify-start">
+            <dt className="w-[100px] text-xs font-bold uppercase leading-4 tracking-[1.2px] text-muted-foreground">
               {item.label}
             </dt>
             {typeof item.value === "object" ? (
-              <dd className="text-sm font-medium leading-5 flex flex-col justify-start">
+              <dd className="flex flex-col gap-0.5 min-w-0 break-words text-sm font-medium leading-5 text-popover-foreground">
                 <p>{item.value.label}</p>
                 {item.value.description && (
                   <p className="text-muted-foreground">
@@ -52,7 +52,7 @@ const FeatureDetailTooltip: FC<FeatureDetailTooltipProps> = ({
                 )}
               </dd>
             ) : (
-              <dd className="text-sm font-medium leading-5 flex flex-col justify-start">
+              <dd className="min-w-0 break-words text-sm font-normal leading-5 text-popover-foreground">
                 {item.value}
               </dd>
             )}

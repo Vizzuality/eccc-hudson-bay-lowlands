@@ -46,7 +46,7 @@ const RasterPointTooltip: FC<RasterPointTooltipProps> = ({
   return (
     <p
       aria-live="polite"
-      className="flex min-h-5 items-center gap-1.5 text-sm font-semibold leading-5"
+      className="flex min-h-5 items-center gap-1.5 text-sm font-medium leading-5"
     >
       {isPending && (
         <>

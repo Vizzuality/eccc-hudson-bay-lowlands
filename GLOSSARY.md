@@ -27,6 +27,10 @@ The territory of the Mushkegowuk Council, the Indigenous community the project w
 **Default layer**:
 The data layer shown when the map opens with no layers chosen; currently Carbon Storage.
 
+**Map tooltip**:
+The card that opens where the visitor clicks the map and shows, for each visible layer at that point, its value or its properties.
+_Avoid_: popup, map popup
+
 ## Onboarding
 
 **Map tour**:
