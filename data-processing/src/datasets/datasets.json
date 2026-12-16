@@ -85,7 +85,7 @@
     "format": "Shapefile",
     "layers": [
       {
-        "url": "https://www.geologyontario.mndm.gov.on.ca/mines/documents/claimaps/mlas_operational_gis_data.zip",
+        "url": "https://www.geologyontario.mines.gov.on.ca/mmd/mines/documents/claimaps/mlas_operational_gis_data.zip",
         "filename": "mlas_operational_gis_data.zip",
         "extract": true
       }
