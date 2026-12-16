@@ -5,6 +5,7 @@ from pathlib import Path
 import boto3
 import geopandas as gpd
 import requests
+import json
 
 
 def clip_vector(
@@ -192,3 +193,43 @@ def upload_to_mapbox(
                 break
 
     return results
+
+def generate_multilayer_mbtiles(
+    layers: list[dict],
+    output_path: Path,
+) -> Path | None:
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = output_path.parent / "_tmp_layers"
+    tmp_dir.mkdir(exist_ok=True)
+
+    parts = []
+    for layer in layers:
+        part = tmp_dir / f"{layer['layer']}.mbtiles"
+        cmd = [
+            "tippecanoe",
+            "-o", str(part),
+            "-Z", str(layer["minzoom"]),
+            "-z", str(layer["maxzoom"]),
+            "-r1",
+            "--no-feature-limit",
+            "--no-tile-size-limit",
+            f"--layer={layer['layer']}",
+            "--force",
+            str(layer["path"]),
+        ]
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            print(f"  ERROR {layer['layer']}: {result.stderr}")
+            return None
+        parts.append(part)
+
+    cmd = ["tile-join", "-o", str(output_path), "--force",
+           "--no-tile-size-limit", *map(str, parts)]
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        print(f"  ERROR tile-join: {result.stderr}")
+        return None
+
+    print(f"  → {output_path}")
+    return output_path
