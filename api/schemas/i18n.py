@@ -25,7 +25,6 @@ class DatasetMetadata(BaseModel):
     description: I18nText | None = Field(default=None, description="Bilingual description of the dataset")
     source: I18nText | None = Field(default=None, description="Bilingual data source attribution")
     citation: I18nText | None = Field(default=None, description="Bilingual citation for the dataset")
-    license: I18nText | None = Field(default=None, description="Bilingual license for the dataset")
 
 
 class LayerMetadata(BaseModel):
