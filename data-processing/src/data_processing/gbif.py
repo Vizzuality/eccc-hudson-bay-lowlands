@@ -30,7 +30,7 @@ import shapely
 
 LOGGER = logging.getLogger(__name__)
 
-REQUIRED_COLUMNS = ("isea3hcellcode", "species", "specieskey", "occurrences")
+REQUIRED_COLUMNS = ("isea3hcellcode", "species", "specieskey", "occurrences", "iucnredlistcategory")
 KINGDOMS = ("animalia", "bacillati", "chromista", "fungi", "plantae")
 
 # ________________________________________________________________________________
@@ -156,6 +156,11 @@ def build_sql(level: int, polygons_wkt: Sequence[str] = POLYGONS_WKT) -> str:
         name = f'"{rank}"' if rank == "order" else rank        # "order" is a reserved word
         plain_cols += [f"occurrence.{name}", f"occurrence.{rank}key"]
         select_cols += [f"occurrence.{name} {name}", f"occurrence.{rank}key {rank}key"]
+
+    # IUCN Red List category (global, species level): grouping by it does not split rows   
+    plain_cols.append("occurrence.iucnredlistcategory")                                    
+    select_cols.append("occurrence.iucnredlistcategory iucnredlistcategory")              
+    
     select_cols += [
         f"{YEARMONTH} yearmonth",
         f"{cell} isea3hcellcode",
@@ -167,14 +172,14 @@ def build_sql(level: int, polygons_wkt: Sequence[str] = POLYGONS_WKT) -> str:
     issues = " OR ".join(f"GBIF_STRINGARRAYCONTAINS(occurrence.issue, '{i}', TRUE)" for i in EXCLUDED_ISSUES)
     basis = ", ".join(f"'{b}'" for b in BASIS_OF_RECORD)
     conditions = [
-        "occurrence.occurrencestatus IN ('PRESENT')",
+        "occurrence.occurrencestatus IN ('DETECTED')",
         "occurrence.countrycode IN ('CA')",
         f"occurrence.basisofrecord IN ({basis})",
         _geometry_clause(polygons_wkt),
         "occurrence.hascoordinate IN (TRUE)",
         "occurrence.hasgeospatialissues IN (FALSE)",
         f"(occurrence.coordinateuncertaintyinmeters >= 0 AND occurrence.coordinateuncertaintyinmeters <= {MAX_UNCERTAINTY_M})",
-        f"NOT ({issues})",
+        f"(occurrence.issue IS NULL OR SIZE(occurrence.issue) = 0 OR NOT ({issues}))",
         "NOT GBIF_STRINGARRAYCONTAINS(occurrence.taxonomicissue, 'TAXON_MATCH_FUZZY', TRUE)",
         f"(occurrence.distancefromcentroidinmeters >= {MIN_CENTROID_DISTANCE_M} OR occurrence.distancefromcentroidinmeters IS NULL)",
         "(occurrence.specieskey IS NOT NULL AND occurrence.\"year\" IS NOT NULL "
@@ -642,9 +647,16 @@ def load_cube(path: Path, required_columns: Sequence[str] = REQUIRED_COLUMNS) ->
                 f"{cube['isea3hcellcode'].nunique():,}", f"{cube['specieskey'].nunique():,}")
     return cube
 
+def _triplets_to_json(items) -> str:
+    """Converts a list of (specieskey, species, iucn) tuples to a JSON array (as text)."""
+    cleaned = {(k, s, c if isinstance(c, str) and c else None) for k, s, c in items}
+    ordered = sorted(cleaned, key=lambda t: t[1])
+    return json.dumps(
+        [{"specieskey": k, "species": s, "iucn": c} for k, s, c in ordered],
+        ensure_ascii=False,
+    )
 
-def aggregate_cells(cube: pd.DataFrame, include_years: bool = False,
-                    species_separator: str = "; ") -> pd.DataFrame:
+def aggregate_cells(cube: pd.DataFrame, include_years: bool = False) -> pd.DataFrame:
     """Aggregate the cube to one row per hexagon.
 
     Columns: ``n_records``, ``richness`` (distinct species), ``species_list`` and,
@@ -659,8 +671,17 @@ def aggregate_cells(cube: pd.DataFrame, include_years: bool = False,
     cells = grouped.agg(
         n_records=("occurrences", "sum"),
         richness=("specieskey", "nunique"),
-        species_list=("species", lambda s: species_separator.join(sorted(s.dropna().unique()))),
     ).reset_index().rename(columns=rename)
+
+    # (specieskey, species, iucnredlistcategory) triplet of every cube row, the base of all the species arrays
+    triplets = (cube.dropna(subset=["species", "specieskey"])
+                .assign(_triplet=lambda d: list(zip(d["specieskey"], d["species"],
+                                                    d["iucnredlistcategory"]))))
+
+    species_list = (triplets.groupby(key)["_triplet"].agg(_triplets_to_json)
+                    .rename("species_list").reset_index().rename(columns=rename))
+    cells = cells.merge(species_list, on="isea3h_cell_code", how="left")
+    cells["species_list"] = cells["species_list"].fillna("None")
 
     for column, name in (("genuskey", "n_genera"), ("familykey", "n_families")):
         if column in cube.columns:
@@ -676,9 +697,8 @@ def aggregate_cells(cube: pd.DataFrame, include_years: bool = False,
 
         # Species list by kingdom in each hexagon (columnas species_<reino>)
         species_by_kingdom = (
-            cube.dropna(subset=["species", "kingdom"])
-            .groupby([key, "kingdom"])["species"]
-            .agg(lambda s: species_separator.join(sorted(s.unique())))
+            triplets.groupby([key, "kingdom"])["_triplet"]
+            .agg(_triplets_to_json)
             .unstack("kingdom")
             .reset_index()
             .rename(columns=rename)
@@ -752,5 +772,6 @@ def filter_by_footprint(layer: gpd.GeoDataFrame, footprint_path: Path) -> gpd.Ge
 def save_geojson(layer: gpd.GeoDataFrame, path: Path) -> None:
     """Write the hexagon layer as a GeoJSON file (the only output of this notebook)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    layer.to_file(path, driver="GeoJSON")
+    # AUTODETECT_JSON_STRINGS="NO": species fields are stored as JSON text, not as arrays (mbtiles cannot handle arrays)
+    layer.to_file(path, driver="GeoJSON", engine="pyogrio", AUTODETECT_JSON_STRINGS="NO")
     LOGGER.info("Saved %s (%s hexagons)", path, f"{len(layer):,}")
