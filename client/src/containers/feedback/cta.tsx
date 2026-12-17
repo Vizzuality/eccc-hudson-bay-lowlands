@@ -6,7 +6,7 @@ const FeedbackCta = () => {
   const t = useTranslations("feedback.cta");
 
   return (
-    <aside
+    <section
       aria-label={t("title")}
       className="mx-6 flex items-center gap-4 rounded-[2rem] bg-white/40 p-6 shadow-lg"
     >
@@ -24,7 +24,7 @@ const FeedbackCta = () => {
       >
         <FeedbackLink />
       </Button>
-    </aside>
+    </section>
   );
 };
 
