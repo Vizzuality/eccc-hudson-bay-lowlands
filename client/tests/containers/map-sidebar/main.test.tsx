@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
-import { useLayerIds } from "@/app/[locale]/url-store";
+import { useDataLayersSearch, useLayerIds } from "@/app/[locale]/url-store";
 import Main from "@/containers/map-sidebar/main";
+import { useTranslatedDatasets } from "@/hooks/use-datasets";
 import messages from "@/i18n/messages/en.json";
 import {
   CATEGORIES,
@@ -67,6 +68,16 @@ vi.mock("@/containers/data-layers/bottom-bar", () => ({
   },
 }));
 
+vi.mock("@/containers/data-layers/empty-state", () => ({
+  default: ({ search }: { search: string }) => (
+    <div data-testid="empty-state">{search}</div>
+  ),
+}));
+
+vi.mock("@/containers/feedback/cta", () => ({
+  default: () => <div data-testid="feedback-cta" />,
+}));
+
 vi.mock("@/components/ui/scroll-area", () => ({
   ScrollArea: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -93,6 +104,14 @@ describe("@containers/map-sidebar/main", () => {
     vi.clearAllMocks();
     capturedListProps = {};
     capturedBottomBarProps = {};
+    (useDataLayersSearch as Mock).mockReturnValue({
+      dataLayersSearch: null,
+      setDataLayersSearch: mockSetDataLayersSearch,
+    });
+    (useTranslatedDatasets as Mock).mockReturnValue({
+      data: DATA_LAYERS,
+      isFetching: false,
+    });
   });
 
   it("renders the title and description", () => {
@@ -145,5 +164,44 @@ describe("@containers/map-sidebar/main", () => {
     onRemoveAll();
 
     expect(mockSetLayerIds).toHaveBeenCalledWith([]);
+  });
+
+  it("shows the empty state instead of the list when a search finds nothing", () => {
+    setupHooks();
+    (useDataLayersSearch as Mock).mockReturnValue({
+      dataLayersSearch: "permafrost",
+      setDataLayersSearch: mockSetDataLayersSearch,
+    });
+    (useTranslatedDatasets as Mock).mockReturnValue({
+      data: [],
+      isFetching: false,
+    });
+    renderMain();
+
+    expect(screen.getByTestId("empty-state")).toHaveTextContent("permafrost");
+    expect(screen.queryByTestId("data-layers-list")).not.toBeInTheDocument();
+    expect(screen.getByTestId("feedback-cta")).toBeInTheDocument();
+  });
+
+  it("shows the feedback card after the list once datasets are loaded", () => {
+    setupHooks();
+    renderMain();
+
+    const list = screen.getByTestId("data-layers-list");
+    const cta = screen.getByTestId("feedback-cta");
+    expect(
+      list.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("hides the feedback card while datasets load", () => {
+    setupHooks();
+    (useTranslatedDatasets as Mock).mockReturnValue({
+      data: undefined,
+      isFetching: true,
+    });
+    renderMain();
+
+    expect(screen.queryByTestId("feedback-cta")).not.toBeInTheDocument();
   });
 });

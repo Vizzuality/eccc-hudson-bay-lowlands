@@ -13,6 +13,11 @@ const DataLayersSearch = () => {
   const t = useTranslations("data-layers");
   const { dataLayersSearch, setDataLayersSearch } = useDataLayersSearch();
   const [search, setSearch] = useState(dataLayersSearch);
+  const [syncedSearch, setSyncedSearch] = useState(dataLayersSearch);
+  if (dataLayersSearch !== syncedSearch) {
+    setSyncedSearch(dataLayersSearch);
+    setSearch(dataLayersSearch);
+  }
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setDataLayersSearch(search);

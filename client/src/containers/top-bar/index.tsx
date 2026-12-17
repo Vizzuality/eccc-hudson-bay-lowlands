@@ -3,6 +3,7 @@ import Image from "next/image";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import FeedbackLink from "@/containers/feedback/link";
 import LanguageSelect from "@/containers/language-select";
 import { MobileMenuTrigger } from "@/containers/mobile-menu";
 import { useNavigation } from "@/containers/top-bar/use-navigation";
@@ -23,8 +24,8 @@ const TopBar = () => {
         />
       </Link>
       <section className="flex items-center gap-4 max-lg:hidden">
-        <nav className="border-slate-200 border-r">
-          <ul className="flex gap-4">
+        <nav className="border-slate-200 border-r pr-4">
+          <ul className="flex items-center gap-4">
             {items.map(({ id, href, isCurrent }) => (
               <li key={`top-bar-navigation-${id}`}>
                 <Button
@@ -36,6 +37,16 @@ const TopBar = () => {
                 </Button>
               </li>
             ))}
+            <li>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="text-xs font-bold tracking-[1px]"
+                asChild
+              >
+                <FeedbackLink />
+              </Button>
+            </li>
           </ul>
         </nav>
         <LanguageSelect />

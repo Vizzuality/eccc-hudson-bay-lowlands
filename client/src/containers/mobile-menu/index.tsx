@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { type MouseEvent, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
+import FeedbackLink from "@/containers/feedback/link";
 import {
   LANGUAGE_TOGGLE_ACTIVE_SELECTOR,
   LanguageToggle,
@@ -18,6 +19,9 @@ import {
 import { useNavigation } from "@/containers/top-bar/use-navigation";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+const NAV_ITEM_CLASS_NAME =
+  "flex h-12 items-center rounded-full px-4 py-2 font-bold text-foreground text-lg leading-7 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-slate-100";
 
 const FIRST_NAV_ITEM_SELECTOR = "[data-slot=mobile-menu-nav] a";
 
@@ -125,12 +129,15 @@ function MobileMenuPanel() {
                 replace
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={(event) => onItemClick(event, { href, isCurrent })}
-                className="flex h-12 items-center rounded-full px-4 py-2 font-bold text-foreground text-lg leading-7 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:bg-slate-100"
+                className={NAV_ITEM_CLASS_NAME}
               >
                 {t(`top-bar.navigation.${id}`)}
               </Link>
             </li>
           ))}
+          <li>
+            <FeedbackLink className={NAV_ITEM_CLASS_NAME} />
+          </li>
         </ul>
       </nav>
       <LanguageToggle />

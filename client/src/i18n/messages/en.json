@@ -184,6 +184,18 @@
       "legend": "Select a category",
       "all": "All",
       "data-layers-count": "{count} data layers"
+    },
+    "empty": {
+      "aria-label": "No search results",
+      "title": "No data layers match “{search}”",
+      "description": "Check the spelling, try another search.",
+      "popular": "Popular searches",
+      "terms": {
+        "peat-depth": "Peat depth",
+        "flood": "Flood",
+        "snow": "Snow",
+        "treaties": "Treaties"
+      }
     }
   },
   "analysis": {
@@ -495,6 +507,14 @@
         "title": "You’re all set",
         "description": "Zoom or change the map style with these controls. Replay this tour anytime from the help button."
       }
+    }
+  },
+  "feedback": {
+    "give-feedback": "Give feedback",
+    "new-tab": "(opens in a new tab)",
+    "cta": {
+      "title": "Can’t find the data you need?",
+      "description": "Tell us what you were looking for, or share a dataset you have."
     }
   }
 }

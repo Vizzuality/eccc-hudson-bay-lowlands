@@ -7,6 +7,7 @@ import {
   parseAsString,
   parseAsStringEnum,
   useQueryState,
+  useQueryStates,
 } from "nuqs";
 import { BASEMAPS, BasemapId } from "@/containers/map/constants";
 
@@ -137,4 +138,14 @@ export function useDataLayersSearch() {
   );
 
   return { dataLayersSearch, setDataLayersSearch };
+}
+
+export function useSearchAllCategories() {
+  const [, setFilters] = useQueryStates({
+    dataLayersSearch: parseAsString,
+    category: parseAsInteger,
+  });
+
+  return (search: string) =>
+    setFilters({ dataLayersSearch: search, category: null });
 }
