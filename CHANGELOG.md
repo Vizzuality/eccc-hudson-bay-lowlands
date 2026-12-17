@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are tagged `rc-vX.Y.Z` and deploy to staging (see [Deployment](docs/DEPLOYMENT.md#releasing-to-staging)).
 
+## [0.8.0] - 2026-12-17
+
+### Changed
+
+- Map tooltip restyled to the Figma design; it stays on screen and no longer opens under the sidebar
+- Data processing: GBIF richness layer processed per zoom level and IUCN category, Key Biodiversity Areas added to the vectors notebook, and the mining claims download URL updated
+
+### Fixed
+
+- Long words in the dataset dialog wrap instead of scrolling sideways
+
+### Removed
+
+- Unused carousel component and the embla-carousel-react dependency
+
+### Security
+
+- Client: upgraded vite to 8.1.7, cross-spawn to 7.1.2 and transitive semver to 6.3.2 and 7.8.6 to fix published advisories
+- Data processing: upgraded filelock to 4.6.1 to fix published advisories
+
 ## [0.7.1] - 2026-11-17
 
 ### Security
