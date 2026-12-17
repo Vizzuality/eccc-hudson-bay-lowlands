@@ -14,6 +14,7 @@ import {
 import { forgetMenuEntry } from "@/containers/mobile-menu/use-mobile-menu";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import messages from "@/i18n/messages/en.json";
+import { FEEDBACK_FORM_URL } from "@/lib/constants";
 
 const { LinkStub, mockBack, mockReplace } = vi.hoisted(() => ({
   mockBack: vi.fn(),
@@ -77,6 +78,15 @@ describe("@containers/mobile-menu", () => {
     vi.mocked(useIsMobile).mockReturnValue(true);
     forgetMenuEntry();
     window.history.replaceState(null, "", "/");
+  });
+
+  it("links Give feedback to the feedback form in a new tab", () => {
+    window.history.replaceState(null, "", "/?menu=true");
+    renderMenu("?menu=true");
+
+    const link = screen.getByRole("link", { name: /give feedback/i });
+    expect(link).toHaveAttribute("href", FEEDBACK_FORM_URL);
+    expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("closes a menu opened from a link in place instead of going back", async () => {

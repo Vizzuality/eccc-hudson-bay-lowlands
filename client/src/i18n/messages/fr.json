@@ -184,6 +184,18 @@
       "legend": "Sélectionner une catégorie",
       "all": "Toutes",
       "data-layers-count": "{count} couches de données"
+    },
+    "empty": {
+      "aria-label": "Aucun résultat de recherche",
+      "title": "Aucune couche de données ne correspond à « {search} »",
+      "description": "Vérifiez l’orthographe ou essayez une autre recherche.",
+      "popular": "Recherches populaires",
+      "terms": {
+        "peat-depth": "Profondeur de la tourbe",
+        "flood": "Inondation",
+        "snow": "Neige",
+        "treaties": "Traités"
+      }
     }
   },
   "analysis": {
@@ -495,6 +507,14 @@
         "title": "Vous êtes prêt",
         "description": "Zoomez ou changez le style de la carte avec ces commandes. Relancez cette visite à tout moment avec le bouton Aide."
       }
+    }
+  },
+  "feedback": {
+    "give-feedback": "Donner votre avis",
+    "new-tab": "(s’ouvre dans un nouvel onglet)",
+    "cta": {
+      "title": "Vous ne trouvez pas les données dont vous avez besoin?",
+      "description": "Dites-nous ce que vous cherchiez ou partagez un jeu de données que vous avez."
     }
   }
 }

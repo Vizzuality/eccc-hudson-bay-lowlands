@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TopBar from "@/containers/top-bar";
 import messages from "@/i18n/messages/en.json";
+import { FEEDBACK_FORM_URL } from "@/lib/constants";
 
 const { LinkStub } = vi.hoisted(() => ({
   LinkStub: ({
@@ -85,6 +86,14 @@ describe("@containers/top-bar", () => {
 
     const resourcesLink = screen.getByRole("link", { name: "Resources" });
     expect(resourcesLink).not.toHaveAttribute("aria-current");
+  });
+
+  it("links Give feedback to the feedback form in a new tab", () => {
+    renderTopBar();
+
+    const link = screen.getByRole("link", { name: /give feedback/i });
+    expect(link).toHaveAttribute("href", FEEDBACK_FORM_URL);
+    expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("renders the language select", () => {
