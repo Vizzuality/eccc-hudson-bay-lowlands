@@ -83,7 +83,7 @@ export const LAYERS: Layer[] = [
 export const CATEGORIES: CategorySelectorItem[] = [
   { id: 1, name: "Category 1", layerCount: 2 },
   { id: 2, name: "Category 2", layerCount: 3 },
-  { id: 3, name: "Category 3", layerCount: 0 },
+  { id: 3, name: "Category 3", layerCount: 1 },
 ];
 
-export const TOTAL_LAYER_COUNT = 5;
+export const TOTAL_LAYER_COUNT = 6;

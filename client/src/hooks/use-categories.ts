@@ -39,10 +39,12 @@ export function buildCategoryItems(
   });
 
   return {
-    categoryItems: categories.map((cat) => ({
-      ...cat,
-      layerCount: layerCountByCategoryId.get(cat.id) ?? 0,
-    })),
+    categoryItems: categories
+      .map((cat) => ({
+        ...cat,
+        layerCount: layerCountByCategoryId.get(cat.id) ?? 0,
+      }))
+      .filter((cat) => cat.layerCount > 0),
     totalLayerCount: total,
   };
 }

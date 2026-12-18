@@ -183,7 +183,7 @@
       "aria-label": "Category filter",
       "legend": "Select a category",
       "all": "All",
-      "data-layers-count": "{count} data layers"
+      "data-layers-count": "{count, plural, one {# data layer} other {# data layers}}"
     },
     "empty": {
       "aria-label": "No search results",

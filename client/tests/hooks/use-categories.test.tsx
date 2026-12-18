@@ -94,7 +94,7 @@ function createWrapper() {
 }
 
 describe("buildCategoryItems", () => {
-  it("computes layer counts per category", () => {
+  it("computes layer counts per category and drops categories without layers", () => {
     const datasets = [
       makeDataset(10, 1, 2),
       makeDataset(20, 2, 1),
@@ -109,7 +109,6 @@ describe("buildCategoryItems", () => {
     expect(categoryItems).toEqual([
       { id: 1, name: "Environment", layerCount: 5 },
       { id: 2, name: "Wildlife", layerCount: 1 },
-      { id: 3, name: "Climate", layerCount: 0 },
     ]);
     expect(totalLayerCount).toBe(6);
   });
@@ -123,17 +122,13 @@ describe("buildCategoryItems", () => {
     expect(totalLayerCount).toBe(0);
   });
 
-  it("returns zero counts when datasets is undefined", () => {
+  it("returns no items when datasets is undefined", () => {
     const { categoryItems, totalLayerCount } = buildCategoryItems(
       categories,
       undefined,
     );
 
-    expect(categoryItems).toEqual([
-      { id: 1, name: "Environment", layerCount: 0 },
-      { id: 2, name: "Wildlife", layerCount: 0 },
-      { id: 3, name: "Climate", layerCount: 0 },
-    ]);
+    expect(categoryItems).toEqual([]);
     expect(totalLayerCount).toBe(0);
   });
 
@@ -165,7 +160,7 @@ describe("buildCategoryItems", () => {
       dataset,
     ]);
 
-    expect(categoryItems[0].layerCount).toBe(0);
+    expect(categoryItems).toEqual([]);
     expect(totalLayerCount).toBe(0);
   });
 });
