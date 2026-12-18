@@ -1,6 +1,7 @@
 import { atom } from "jotai";
 import type {
   InteractionConfig,
+  InteractionKeyFormat,
   LayerCategory,
   LegendItem,
   Translatable,
@@ -22,6 +23,7 @@ export type InteractiveLayerEntry = InteractiveLayerEntryBase &
     | {
         type: InteractionConfig["type"];
         features: InteractiveFeature[];
+        formats: Record<string, InteractionKeyFormat> | null;
       }
     | {
         type: "raster-point";

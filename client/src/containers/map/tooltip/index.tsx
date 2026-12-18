@@ -39,6 +39,7 @@ interface StyleMeta {
   interactionConfig: InteractionConfig;
   layerTitle: Translatable;
   legendConfig: LayerConfig["legend_config"] | undefined;
+  interactionFormats: LayerConfig["interaction_formats"];
 }
 
 function extractFeatureProperties(
@@ -83,6 +84,7 @@ const MapTooltip = () => {
         interactionConfig: layer.config.interaction_config,
         layerTitle: layer.metadata.title,
         legendConfig: layer.config.legend_config,
+        interactionFormats: layer.config.interaction_formats,
       };
       const styles = layer.config.styles;
 
@@ -187,6 +189,7 @@ const MapTooltip = () => {
           legendItems,
           type: interactionConfig.type,
           features: featureList,
+          formats: meta.interactionFormats ?? null,
         });
       }
 
@@ -388,6 +391,7 @@ const LayerEntryContent: FC<{
       type={layer.type}
       features={layer.features}
       legendItems={layer.legendItems}
+      formats={layer.formats}
     />
   );
 };

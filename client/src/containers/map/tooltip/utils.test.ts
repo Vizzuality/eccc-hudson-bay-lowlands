@@ -15,7 +15,7 @@ function entry(
   if (type === "raster-point") {
     return { ...base, type, path: "", unit: "", categories: null };
   }
-  return { ...base, type, features: [] };
+  return { ...base, type, features: [], formats: null };
 }
 
 describe("orderEntries", () => {
