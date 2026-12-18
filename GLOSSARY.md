@@ -22,7 +22,11 @@ A data layer drawn on top of the basemap mask, so it stays visible outside the H
 _Avoid_: unclipped layer
 
 **Mushkegowuk Territory**:
-The territory of the Mushkegowuk Council, the Indigenous community the project works with; the only above-mask layer.
+The territory of the Mushkegowuk Council, the Indigenous community the project works with; an above-mask layer.
+
+**Key Biodiversity Area (KBA)**:
+A published site, Global or National in level, that contributes significantly to the persistence of biodiversity; an above-mask layer, so sites that extend past the HBL study area stay whole.
+_Avoid_: candidate KBA (unpublished sites are not shown)
 
 **Default layer**:
 The data layer shown when the map opens with no layers chosen; currently Carbon Storage.
