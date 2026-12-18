@@ -3157,6 +3157,108 @@
           ]
         }
       ]
+    },
+    {
+      "id": 4,
+      "metadata": {
+        "title": {
+          "en": "Biodiversity",
+          "fr": "Biodiversité"
+        }
+      },
+      "datasets": [
+        {
+          "id": 15,
+          "metadata": {
+            "title": {
+              "en": "Key Biodiversity Areas",
+              "fr": "Zones clés pour la biodiversité"
+            },
+            "description": {
+              "en": "Spatial and attribute information for published (i.e. accepted) Global and National Key Biodiversity Areas (KBAs) in Canada; does not include candidate (i.e. in-progress) KBAs. KBAs are sites that contribute significantly to the persistence of biodiversity.",
+              "fr": "Données spatiales et d'attribut pour les KBA mondiales et nationales publiées (c'est-à-dire acceptées) au Canada; n'inclut pas les KBA candidates (c'est-à-dire en cours d'élaboration). Les KBA sont des sites qui contribuent de manière significative à la persistance de la biodiversité."
+            },
+            "source": {
+              "en": "https://kbacanada.org/explore/map-viewer/",
+              "fr": "https://kbacanada.org/explore/map-viewer/"
+            },
+            "citation": {
+              "en": "KBA Canada. 2026. Key Biodiversity Areas of Canada. https://kbacanada.org. Accessed 2026-12-03.",
+              "fr": "KBA Canada. 2026. Zones clés pour la biodiversité du Canada. https://kbacanada.org. Consulté le 2026-12-03."
+            }
+          },
+          "layers": [
+            {
+              "id": "ecc-design.kba",
+              "format": "vector",
+              "path": "ecc-design.kba",
+              "type": "",
+              "unit": "",
+              "metadata": {
+                "title": {
+                  "en": "Key Biodiversity Areas",
+                  "fr": "Zones clés pour la biodiversité"
+                },
+                "description": {
+                  "en": "Boundaries of published Key Biodiversity Areas (global and national) within the Hudson Bay Lowlands.",
+                  "fr": "Limites des zones clés pour la biodiversité publiées (mondiales et nationales) dans les basses terres de la baie d'Hudson."
+                }
+              },
+              "config": {
+                "above_mask": true,
+                "styles": [
+                  {
+                    "id": "kba-fill",
+                    "type": "fill",
+                    "paint": {
+                      "fill-opacity": 1,
+                      "fill-color": "rgba(73, 202, 146, 0.87)",
+                      "fill-outline-color": "#2a9868"
+                    },
+                    "source-layer": "kba"
+                  }
+                ],
+                "params_config": [
+                  {
+                    "key": "opacity",
+                    "default": 1
+                  },
+                  {
+                    "key": "visibility",
+                    "default": true
+                  }
+                ],
+                "legend_config": {
+                  "type": "basic",
+                  "items": [
+                    {
+                      "color": "rgba(73, 202, 146, 0.87)",
+                      "label": {
+                        "en": "Key Biodiversity Area",
+                        "fr": "Zone clé pour la biodiversité"
+                      }
+                    }
+                  ]
+                },
+                "interaction_config": {
+                  "keys": [
+                    "Name_EN",
+                    "Name_FR",
+                    "Level_EN",
+                    "Level_FR",
+                    "Province_EN",
+                    "Province_FR",
+                    "Area",
+                    "PercentProtected"
+                  ],
+                  "type": "feature-value",
+                  "event": "click"
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
