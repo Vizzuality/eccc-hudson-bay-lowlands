@@ -71,7 +71,11 @@
       "ALIENATION": "Alienation type",
       "ALIENATI_1": "Alienation class",
       "UPDATE_TIM": "Update date",
-      "DISPOSIT_1": "Disposition"
+      "DISPOSIT_1": "Disposition",
+      "Name": "Name",
+      "Level": "Level",
+      "Area": "Area",
+      "PercentProtected": "Protected"
     },
     "detail-values": {
       "ALIENATION": {

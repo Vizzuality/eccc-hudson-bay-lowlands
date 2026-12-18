@@ -3246,13 +3246,22 @@
                     "Name_FR",
                     "Level_EN",
                     "Level_FR",
-                    "Province_EN",
-                    "Province_FR",
                     "Area",
                     "PercentProtected"
                   ],
-                  "type": "feature-value",
+                  "type": "feature-properties",
                   "event": "click"
+                },
+                "interaction_formats": {
+                  "Area": {
+                    "style": "unit",
+                    "unit": "km²",
+                    "maximum_fraction_digits": 2
+                  },
+                  "PercentProtected": {
+                    "style": "percent",
+                    "maximum_fraction_digits": 0
+                  }
                 }
               }
             }

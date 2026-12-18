@@ -58,6 +58,12 @@ export interface LegendItem {
   "line-width"?: number;
   label: Translatable;
 }
+export interface InteractionKeyFormat {
+  style: "unit" | "percent";
+  unit?: string | null;
+  maximum_fraction_digits?: number | null;
+}
+
 export interface InteractionConfig {
   keys: string[];
   type: "feature-value" | "feature-detail" | "feature-properties";
@@ -78,6 +84,7 @@ export interface LayerConfig {
     items: LegendItem[];
   };
   interaction_config?: InteractionConfig;
+  interaction_formats?: Record<string, InteractionKeyFormat>;
   above_mask?: boolean;
 }
 
