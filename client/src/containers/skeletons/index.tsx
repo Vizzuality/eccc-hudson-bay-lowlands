@@ -1,12 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 export const CategorySelectorSkeleton = () => {
   return (
-    <div className="grid grid-cols-2 gap-2">
-      {[...new Array(4).keys()].map((num) => (
+    <div className="grid grid-cols-3 gap-1">
+      {[...new Array(5).keys()].map((num) => (
         <div
           key={`category-selector-skeleton-${num}`}
-          className="bg-white/80 rounded-4xl p-6 space-y-2"
+          className={cn(
+            "bg-white/80 rounded-3xl p-4 space-y-2",
+            num === 0 && "row-span-2",
+          )}
         >
           <Skeleton className="size-4 shrink-0 rounded-full" />
           <Skeleton className="w-2/3 h-2.5" />

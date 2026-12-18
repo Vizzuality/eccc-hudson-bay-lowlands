@@ -123,10 +123,42 @@ describe("@containers/data-layers/category-selector", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText("5 data layers")).toBeInTheDocument(); // All
+    expect(screen.getByText("6 data layers")).toBeInTheDocument();
     expect(screen.getByText("2 data layers")).toBeInTheDocument();
     expect(screen.getByText("3 data layers")).toBeInTheDocument();
-    expect(screen.getByText("0 data layers")).toBeInTheDocument();
+    expect(screen.getByText("1 data layer")).toBeInTheDocument();
+  });
+
+  it("renders categories in the design order, with unknown ids last", () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <CategorySelector
+          items={[
+            { id: 1, name: "Environment", layerCount: 1 },
+            { id: 9, name: "Unknown", layerCount: 1 },
+            { id: 3, name: "Human Pressures", layerCount: 1 },
+            { id: 4, name: "Biodiversity", layerCount: 1 },
+            { id: 2, name: "Indigenous Lands", layerCount: 1 },
+          ]}
+          isLoading={false}
+          totalLayerCount={5}
+        />
+      </NextIntlClientProvider>,
+    );
+
+    const names = screen
+      .getAllByRole("radio")
+      .map(
+        (radio) => radio.closest("label")?.querySelector("span")?.textContent,
+      );
+    expect(names).toEqual([
+      "All",
+      "Indigenous Lands",
+      "Environment",
+      "Biodiversity",
+      "Human Pressures",
+      "Unknown",
+    ]);
   });
 
   it("renders skeleton placeholders when loading", () => {
@@ -145,6 +177,6 @@ describe("@containers/data-layers/category-selector", () => {
     }
 
     const skeletons = container.querySelectorAll('[data-slot="skeleton"]');
-    expect(skeletons).toHaveLength(4 * 3);
+    expect(skeletons).toHaveLength(5 * 3);
   });
 });
