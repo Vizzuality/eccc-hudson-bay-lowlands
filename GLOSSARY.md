@@ -2,6 +2,10 @@
 
 A map of data layers for the Hudson Bay Lowlands (HBL) study area, with tools to analyse a drawn or uploaded area.
 
+**HBL study area**:
+The Hudson Bay Lowlands boundary the project covers; raster layers are clipped to it.
+_Avoid_: working area, HBL area
+
 ## Masks
 
 **Basemap mask**:
