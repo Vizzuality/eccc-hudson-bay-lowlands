@@ -1,6 +1,8 @@
+import { point, polygon } from "@turf/turf";
 import { describe, expect, it } from "vitest";
 import type { InteractiveLayerEntry } from "@/containers/map/store";
-import { orderEntries } from "@/containers/map/tooltip/utils";
+import { orderEntries, rasterEntriesAt } from "@/containers/map/tooltip/utils";
+import type { Layer } from "@/types";
 
 function entry(
   layerId: string,
@@ -43,5 +45,50 @@ describe("orderEntries", () => {
       "peat",
       "ecozones",
     ]);
+  });
+});
+
+describe("rasterEntriesAt", () => {
+  const hblArea = polygon([
+    [
+      [-90, 50],
+      [-80, 50],
+      [-80, 56],
+      [-90, 56],
+      [-90, 50],
+    ],
+  ]);
+  const raster = (id: string) =>
+    ({
+      id,
+      format: "raster",
+      path: `${id}.tif`,
+      unit: "",
+      categories: null,
+      metadata: { title: { en: id, fr: id } },
+      config: { legend_config: { type: "gradient", items: [] } },
+    }) as unknown as Layer;
+  const layers = [raster("carbon"), raster("peat")];
+  const hiddenPeat = { peat: { visibility: false } };
+
+  it("returns no entries for a click outside the HBL study area", () => {
+    expect(rasterEntriesAt(layers, null, point([-70, 53]), hblArea)).toEqual(
+      [],
+    );
+  });
+
+  it("returns an entry per visible raster for a click inside the HBL study area", () => {
+    const entries = rasterEntriesAt(
+      layers,
+      hiddenPeat,
+      point([-85, 53]),
+      hblArea,
+    );
+    expect(entries.map((e) => e.layerId)).toEqual(["carbon"]);
+  });
+
+  it("returns an entry per visible raster while the HBL study area has not loaded", () => {
+    const entries = rasterEntriesAt(layers, null, point([-70, 53]), undefined);
+    expect(entries.map((e) => e.layerId)).toEqual(["carbon", "peat"]);
   });
 });
