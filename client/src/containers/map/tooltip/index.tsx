@@ -19,7 +19,11 @@ import RasterPointTooltip from "@/containers/map/tooltip/components/raster-point
 import MapPopup from "@/containers/map/tooltip/popup";
 import MapPopupItem from "@/containers/map/tooltip/popup/item";
 import TooltipRow from "@/containers/map/tooltip/row";
-import { isCompactEntry, orderEntries } from "@/containers/map/tooltip/utils";
+import {
+  isCompactEntry,
+  orderEntries,
+  rasterEntriesAt,
+} from "@/containers/map/tooltip/utils";
 import { useHblAreaRaw } from "@/hooks/use-hbl-area";
 import { useApiTranslation } from "@/i18n/api-translation";
 import { API } from "@/lib/api";
@@ -193,25 +197,9 @@ const MapTooltip = () => {
         });
       }
 
-      for (const layer of rasterLayers) {
-        const visible =
-          (layersSettings?.[layer.id]?.visibility as boolean) ?? true;
-        if (!visible) continue;
-
-        layerEntries.push({
-          layerId: layer.id,
-          dataLayerId: layer.id,
-          layerTitle: layer.metadata.title,
-          legendItems:
-            layer.config?.legend_config.type === "basic"
-              ? layer.config.legend_config.items
-              : null,
-          type: "raster-point",
-          path: layer.path,
-          unit: layer.unit,
-          categories: layer.categories,
-        });
-      }
+      layerEntries.push(
+        ...rasterEntriesAt(rasterLayers, layersSettings, clickPoint, hblArea),
+      );
 
       if (layerEntries.length === 0) {
         setInteractiveLayer(null);
