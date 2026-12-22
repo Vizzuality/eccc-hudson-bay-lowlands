@@ -647,12 +647,21 @@ def load_cube(path: Path, required_columns: Sequence[str] = REQUIRED_COLUMNS) ->
                 f"{cube['isea3hcellcode'].nunique():,}", f"{cube['specieskey'].nunique():,}")
     return cube
 
-def _triplets_to_json(items) -> str:
-    """Converts a list of (specieskey, species, iucn) tuples to a JSON array (as text)."""
-    cleaned = {(k, s, c if isinstance(c, str) and c else None) for k, s, c in items}
-    ordered = sorted(cleaned, key=lambda t: t[1])
+def _species_to_json(items) -> str:
+    """Converts (specieskey, species, iucn, records) tuples to a JSON array (as text).
+
+    ``records`` is the total number of occurrences of each species in the
+    hexagon, summed across all year-months present in the cube.
+    """
+    # Same species may appear in multiple rows (one per year-month); sum their records.
+    merged: dict[tuple, int] = {}
+    for k, s, c, r in items:
+        iucn = c if isinstance(c, str) and c else None
+        key = (k, s, iucn)
+        merged[key] = merged.get(key, 0) + int(r)
+    ordered = sorted(merged.items(), key=lambda t: t[0][1])  # sort by species name
     return json.dumps(
-        [{"specieskey": k, "species": s, "iucn": c} for k, s, c in ordered],
+        [{"specieskey": k, "species": s, "iucn": c, "records": r} for (k, s, c), r in ordered],
         ensure_ascii=False,
     )
 
@@ -673,12 +682,12 @@ def aggregate_cells(cube: pd.DataFrame, include_years: bool = False) -> pd.DataF
         richness=("specieskey", "nunique"),
     ).reset_index().rename(columns=rename)
 
-    # (specieskey, species, iucnredlistcategory) triplet of every cube row, the base of all the species arrays
+    # (specieskey, species, iucn, occurrences) per cube row — includes per-species record counts
     triplets = (cube.dropna(subset=["species", "specieskey"])
                 .assign(_triplet=lambda d: list(zip(d["specieskey"], d["species"],
-                                                    d["iucnredlistcategory"]))))
+                                                    d["iucnredlistcategory"], d["occurrences"]))))
 
-    species_list = (triplets.groupby(key)["_triplet"].agg(_triplets_to_json)
+    species_list = (triplets.groupby(key)["_triplet"].agg(_species_to_json)
                     .rename("species_list").reset_index().rename(columns=rename))
     cells = cells.merge(species_list, on="isea3h_cell_code", how="left")
     cells["species_list"] = cells["species_list"].fillna("None")
@@ -698,7 +707,7 @@ def aggregate_cells(cube: pd.DataFrame, include_years: bool = False) -> pd.DataF
         # Species list by kingdom in each hexagon (columnas species_<reino>)
         species_by_kingdom = (
             triplets.groupby([key, "kingdom"])["_triplet"]
-            .agg(_triplets_to_json)
+            .agg(_species_to_json)
             .unstack("kingdom")
             .reset_index()
             .rename(columns=rename)
@@ -775,3 +784,150 @@ def save_geojson(layer: gpd.GeoDataFrame, path: Path) -> None:
     # AUTODETECT_JSON_STRINGS="NO": species fields are stored as JSON text, not as arrays (mbtiles cannot handle arrays)
     layer.to_file(path, driver="GeoJSON", engine="pyogrio", AUTODETECT_JSON_STRINGS="NO")
     LOGGER.info("Saved %s (%s hexagons)", path, f"{len(layer):,}")
+
+
+# ________________________________________________________________________________
+# 5. SPECIES LOOKUP (backbone keys, vernacular names, images)
+# ________________________________________________________________________________
+
+def fetch_vernacular_names(
+    backbone_keys: dict[str, Optional[int]],
+    delay: float = 0.1,
+) -> dict[str, dict[str, Optional[str]]]:
+    """Fetch English and French common names from the GBIF Species API.
+
+    ``backbone_keys`` maps the original specieskey (hash) to the numeric GBIF
+    backbone key (as returned by ``resolve_backbone_keys``).  For each species
+    with a valid key, calls ``/v1/species/{key}/vernacularNames``.
+
+    Returns a dict keyed by the original specieskey with
+    ``{"en": ..., "fr": ...}`` values.  Missing names are ``None``.
+    """
+    LANG_MAP = {"eng": "en", "en": "en", "fra": "fr", "fr": "fr"}
+    result: dict[str, dict[str, Optional[str]]] = {}
+    total = len(backbone_keys)
+
+    for i, (spec_key, bb_key) in enumerate(sorted(backbone_keys.items())):
+        names: dict[str, Optional[str]] = {"en": None, "fr": None}
+        if bb_key is not None:
+            try:
+                resp = requests.get(
+                    f"https://api.gbif.org/v1/species/{bb_key}/vernacularNames",
+                    timeout=10,
+                )
+                resp.raise_for_status()
+                for entry in resp.json().get("results", []):
+                    lang = LANG_MAP.get(entry.get("language", ""), "")
+                    if lang and names[lang] is None:
+                        names[lang] = entry["vernacularName"]
+            except requests.RequestException as exc:
+                LOGGER.warning("Failed to fetch vernacular names for %s (backbone %s): %s", spec_key, bb_key, exc)
+
+        result[spec_key] = names
+
+        if (i + 1) % 100 == 0:
+            LOGGER.info("Fetched %d / %d vernacular names", i + 1, total)
+        time.sleep(delay)
+
+    found_en = sum(1 for v in result.values() if v["en"])
+    found_fr = sum(1 for v in result.values() if v["fr"])
+    LOGGER.info("Vernacular names: %d en, %d fr out of %d species", found_en, found_fr, total)
+    return result
+
+
+def resolve_backbone_keys(
+    species: dict[str, str],
+    delay: float = 0.05,
+) -> dict[str, Optional[int]]:
+    """Resolve scientific names to GBIF backbone keys via the species match API.
+
+    Returns a dict mapping the original specieskey (hash) to the numeric
+    backbone key, or ``None`` if the name could not be matched.
+    """
+    result: dict[str, Optional[int]] = {}
+    total = len(species)
+
+    for i, (spec_key, sci_name) in enumerate(sorted(species.items())):
+        backbone_key = None
+        try:
+            resp = requests.get(
+                "https://api.gbif.org/v1/species/match",
+                params={"name": sci_name},
+                timeout=10,
+            )
+            resp.raise_for_status()
+            backbone_key = resp.json().get("usageKey")
+        except requests.RequestException as exc:
+            LOGGER.warning("Failed to match %s (%s): %s", sci_name, spec_key, exc)
+
+        result[spec_key] = backbone_key
+
+        if (i + 1) % 200 == 0:
+            LOGGER.info("Resolved %d / %d backbone keys", i + 1, total)
+        time.sleep(delay)
+
+    matched = sum(1 for v in result.values() if v is not None)
+    LOGGER.info("Backbone keys resolved: %d / %d", matched, total)
+    return result
+
+
+def fetch_species_images(
+    backbone_keys: dict[str, Optional[int]],
+    output_dir: Path,
+    delay: float = 0.1,
+) -> dict[str, Optional[dict]]:
+    """Download one image per species from the GBIF Species API.
+
+    For each species with a backbone key, fetches ``/v1/species/{key}/media``
+    and downloads the first available image.  Images are saved to
+    ``output_dir/{specieskey}.jpg``.
+
+    Returns a dict mapping the original specieskey to image metadata
+    (``filename``, ``source``, ``license``, ``rightsHolder``) or ``None``
+    if no image was found.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    result: dict[str, Optional[dict]] = {}
+    total = len(backbone_keys)
+
+    for i, (spec_key, bb_key) in enumerate(sorted(backbone_keys.items())):
+        meta = None
+        if bb_key is not None:
+            try:
+                resp = requests.get(
+                    f"https://api.gbif.org/v1/species/{bb_key}/media",
+                    timeout=10,
+                )
+                resp.raise_for_status()
+                for item in resp.json().get("results", []):
+                    img_url = item.get("identifier")
+                    if not img_url:
+                        continue
+                    # Download the image
+                    img_resp = requests.get(img_url, timeout=30)
+                    img_resp.raise_for_status()
+                    content_type = img_resp.headers.get("content-type", "")
+                    ext = ".png" if "png" in content_type else ".jpg"
+                    filename = f"{spec_key}{ext}"
+                    (output_dir / filename).write_bytes(img_resp.content)
+                    meta = {
+                        "filename": filename,
+                        "source": img_url,
+                        "license": item.get("license"),
+                        "rightsHolder": item.get("rightsHolder"),
+                    }
+                    break  # one image per species
+            except requests.RequestException as exc:
+                LOGGER.warning("Failed to fetch image for %s (backbone %s): %s", spec_key, bb_key, exc)
+
+        result[spec_key] = meta
+
+        if (i + 1) % 100 == 0:
+            found = sum(1 for v in result.values() if v is not None)
+            LOGGER.info("Images: %d / %d processed, %d found so far", i + 1, total, found)
+        time.sleep(delay)
+
+    found = sum(1 for v in result.values() if v is not None)
+    LOGGER.info("Species images: %d found out of %d species", found, total)
+    return result
+    return result

@@ -36,5 +36,16 @@
         "12": { "en": "Water", "fr": "Eau" }
       }
     }
-  ]
+  ],
+  "iucn_categories": {
+    "EX": { "en": "Extinct", "fr": "Éteinte" },
+    "EW": { "en": "Extinct in the Wild", "fr": "Éteinte à l'état sauvage" },
+    "CR": { "en": "Critically Endangered", "fr": "En danger critique" },
+    "EN": { "en": "Endangered", "fr": "En danger" },
+    "VU": { "en": "Vulnerable", "fr": "Vulnérable" },
+    "NT": { "en": "Near Threatened", "fr": "Quasi menacée" },
+    "LC": { "en": "Least Concern", "fr": "Préoccupation mineure" },
+    "DD": { "en": "Data Deficient", "fr": "Données insuffisantes" },
+    "NE": { "en": "Not Evaluated", "fr": "Non évaluée" }
+  }
 }
