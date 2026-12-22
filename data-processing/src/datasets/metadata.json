@@ -3257,6 +3257,161 @@
               }
             }
           ]
+        },
+        {
+          "id": 16,
+          "metadata": {
+            "title": {
+              "en": "GBIF Species Richness",
+              "fr": "Richesse spécifique GBIF"
+            },
+            "description": {
+              "en": "Species richness calculated from GBIF presence records in the lowlands of Hudson Bay, Canada. Species richness is defined as the number of distinct species recorded in each hexagonal cell of the ISEA3H discrete global grid. The data are provided at three grid levels, displayed according to the zoom level: level 12 (approximately 96 km² per cell) at zoom 3 to 5, level 14 (approximately 11 km² per cell) at zoom 6 to 8 and level 16 (approximately 1.2 km² per cell) at zoom 9 to 14. The data are drawn from 93 GBIF datasets and are based on human-collected records, such as field observations, specimens and samples, dating from 1860 to 2026. Only georeferenced and current records with a coordinate uncertainty of 1,000 m or less and without geospatial issues were included. At level 16, values range from 1 to 84 species per cell and are also available by kingdom (Animalia, Plantae, Fungi, Chromista and Bacillati). These records depend on the locations to which people have had access; they are therefore concentrated around communities, the coast and certain sites that have been the subject of intensive study. Consequently, low species richness does not necessarily mean low biodiversity and may simply reflect the fact that an area has not been studied.",
+              "fr": "Richesse spécifique calculée à partir des données de présence du GBIF dans les basses terres de la baie d'Hudson, au Canada. La richesse spécifique correspond au nombre d'espèces distinctes enregistrées dans chaque cellule hexagonale de la grille globale discrète ISEA3H. Les données sont fournies à trois niveaux de grille, affichés selon le niveau de zoom : niveau 12 (environ 96 km² par cellule) au zoom 3 à 5, niveau 14 (environ 11 km² par cellule) au zoom 6 à 8 et niveau 16 (environ 1,2 km² par cellule) au zoom 9 à 14. Les données proviennent de 93 jeux de données GBIF et reposent sur des observations humaines, telles que des observations de terrain, des spécimens et des échantillons, datant de 1860 à 2026. Seuls les enregistrements géoréférencés et actuels, avec une incertitude de coordonnées de 1 000 m ou moins et sans problèmes géospatiaux, ont été inclus. Au niveau 16, les valeurs varient de 1 à 84 espèces par cellule et sont également disponibles par règne (Animalia, Plantae, Fungi, Chromista et Bacillati). Ces enregistrements dépendent des lieux auxquels les gens ont eu accès; ils sont donc concentrés autour des communautés, de la côte et de certains sites ayant fait l'objet d'études intensives. Par conséquent, une faible richesse spécifique ne signifie pas nécessairement une faible biodiversité et peut simplement refléter le fait qu'une zone n'a pas été étudiée."
+            },
+            "source": {
+              "en": "Level 12: https://doi.org/10.15468/dl.re6mke\nLevel 14: https://doi.org/10.15468/dl.4hc25c\nLevel 16: https://doi.org/10.15468/dl.hwgmp9",
+              "fr": "Niveau 12 : https://doi.org/10.15468/dl.re6mke\nNiveau 14 : https://doi.org/10.15468/dl.4hc25c\nNiveau 16 : https://doi.org/10.15468/dl.hwgmp9"
+            },
+            "citation": {
+              "en": "Level 12: GBIF.org (16 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.re6mke\nLevel 14: GBIF.org (16 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.4hc25c\nLevel 16: GBIF.org (16 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.hwgmp9",
+              "fr": "Niveau 12 : GBIF.org (16 décembre 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.re6mke\nNiveau 14 : GBIF.org (16 décembre 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.4hc25c\nNiveau 16 : GBIF.org (16 décembre 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.hwgmp9"
+            }
+          },
+          "layers": [
+            {
+              "id": "ecc-design.gbif_richness",
+              "format": "vector",
+              "path": "ecc-design.gbif_richness",
+              "type": "",
+              "unit": "",
+              "metadata": {
+                "title": {
+                  "en": "GBIF Species Richness",
+                  "fr": "Richesse spécifique GBIF"
+                },
+                "description": {
+                  "en": "Species richness calculated from GBIF presence records in the lowlands of Hudson Bay, shown at three ISEA3H grid levels according to the zoom level: level 12 (zoom 3 to 5), level 14 (zoom 6 to 8) and level 16 (zoom 9 to 14). Low species richness does not necessarily mean low biodiversity and may simply reflect the fact that an area has not been studied.",
+                  "fr": "Richesse spécifique calculée à partir des données de présence du GBIF dans les basses terres de la baie d'Hudson, présentée à trois niveaux de grille ISEA3H selon le niveau de zoom : niveau 12 (zoom 3 à 5), niveau 14 (zoom 6 à 8) et niveau 16 (zoom 9 à 14). Une faible richesse spécifique ne signifie pas nécessairement une faible biodiversité et peut simplement refléter le fait qu'une zone n'a pas été étudiée."
+                }
+              },
+              "config": {
+                "above_mask": true,
+                "styles": [
+                  {
+                    "id": "gbif-fill-L12",
+                    "type": "fill",
+                    "source-layer": "gbif_richness_L12",
+                    "minzoom": 3,
+                    "maxzoom": 6,
+                    "paint": {
+                      "fill-color": [
+                        "interpolate",
+                        ["linear"],
+                        ["get", "richness"],
+                        1,
+                        "#2f0863",
+                        208,
+                        "#ebe64c"
+                      ],
+                      "fill-opacity": 1
+                    }
+                  },
+                  {
+                    "id": "gbif-fill-L14",
+                    "type": "fill",
+                    "source-layer": "gbif_richness_L14",
+                    "minzoom": 6,
+                    "maxzoom": 9,
+                    "paint": {
+                      "fill-color": [
+                        "interpolate",
+                        ["linear"],
+                        ["get", "richness"],
+                        1,
+                        "#2f0863",
+                        208,
+                        "#ebe64c"
+                      ],
+                      "fill-opacity": 1
+                    }
+                  },
+                  {
+                    "id": "gbif-fill-L16",
+                    "type": "fill",
+                    "source-layer": "gbif_richness_L16",
+                    "minzoom": 9,
+                    "maxzoom": 15,
+                    "paint": {
+                      "fill-color": [
+                        "interpolate",
+                        ["linear"],
+                        ["get", "richness"],
+                        1,
+                        "#2f0863",
+                        208,
+                        "#ebe64c"
+                      ],
+                      "fill-opacity": 1
+                    }
+                  }
+                ],
+                "params_config": [
+                  {
+                    "key": "opacity",
+                    "default": 1
+                  },
+                  {
+                    "key": "visibility",
+                    "default": true
+                  }
+                ],
+                "legend_config": {
+                  "type": "gradient",
+                  "items": [
+                    {
+                      "value": 1,
+                      "color": "#2f0863",
+                      "label": {
+                        "en": "1",
+                        "fr": "1"
+                      }
+                    },
+                    {
+                      "value": 208,
+                      "color": "#ebe64c",
+                      "label": {
+                        "en": "208",
+                        "fr": "208"
+                      }
+                    }
+                  ]
+                },
+                "interaction_config": {
+                  "keys": [
+                    "richness",
+                    "n_records",
+                    "area_km2",
+                    "first_year",
+                    "last_year",
+                    "richness_animalia",
+                    "richness_plantae",
+                    "richness_fungi",
+                    "richness_chromista",
+                    "richness_bacillati",
+                    "species_list",
+                    "species_animalia",
+                    "species_plantae",
+                    "species_fungi",
+                    "species_chromista",
+                    "species_bacillati"
+                  ],
+                  "type": "feature-properties",
+                  "event": "click"
+                }
+              }
+            }
+          ]
         }
       ]
     }
