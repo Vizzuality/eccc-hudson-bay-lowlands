@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are tagged `rc-vX.Y.Z` and deploy to staging (see [Deployment](docs/DEPLOYMENT.md#releasing-to-staging)).
 
+## [Unreleased]
+
+### Added
+
+- API: `GET /species` returns species common names and GBIF keys, and `GET /species/images/{key}.webp` serves photo thumbnails (the photos are not added yet, so `image` is null)
+
 ## [0.8.0] - 2026-12-17
 
 ### Changed
