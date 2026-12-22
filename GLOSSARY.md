@@ -39,6 +39,23 @@ The data layer shown when the map opens with no layers chosen; currently Carbon 
 The card that opens where the visitor clicks the map and shows, for each visible layer at that point, its value or its properties.
 _Avoid_: popup, map popup
 
+## Species
+
+**Species richness**:
+The number of different species recorded in a hexagon, from GBIF occurrence records; it is not the number of records.
+_Avoid_: species count, number of observations
+
+**Species list**:
+The panel that lists every species recorded in the selected hexagon, opened from the map tooltip.
+_Avoid_: species panel, species popup
+
+**Common name**:
+A species' everyday name in English or French; many species have none in one or both languages, and the scientific name is shown instead.
+
+**Species record**:
+One GBIF occurrence of a species in a hexagon; one species can have many.
+_Avoid_: observation, sighting
+
 ## Onboarding
 
 **Map tour**:
