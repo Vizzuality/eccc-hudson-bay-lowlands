@@ -169,6 +169,7 @@ For detailed API documentation, see [api/README.md](api/README.md).
 - `POST /analysis`, `POST /analysis/v2` — Zonal-statistics analysis (v2 enforces HBL containment)
 - `POST /analysis/v2/share`, `GET /analysis/v2/share/{id}` — Public share links for analyses
 - `GET /hbl-area` — Hudson Bay Lowlands study-area boundary
+- `GET /species?keys=`, `GET /species/images/{key}.webp` — Species names, GBIF keys and photo thumbnails
 - `POST /seed` — Authenticated database seeding (requires `X-Seed-Secret` header)
 
 ## Infrastructure

@@ -15,7 +15,7 @@ from db.database import engine
 from exception_handlers import http_exception_handler, unhandled_exception_handler, validation_exception_handler
 from logging_config import setup_logging
 from models import Category, Dataset, Layer, SharedAnalysis  # noqa: F401  # Register models with Base metadata
-from routers import analysis, categories, cog, datasets, hbl_area, health, layers, seed
+from routers import analysis, categories, cog, datasets, hbl_area, health, layers, seed, species
 from services.cleanup import cleanup_shared_analyses
 
 settings = get_settings()
@@ -93,6 +93,10 @@ tags_metadata = [
         "name": "Analysis",
         "description": "Zonal statistics analysis endpoints.",
     },
+    {
+        "name": "Species",
+        "description": "Read-only endpoints for species names and photos.",
+    },
 ]
 
 app = FastAPI(
@@ -136,6 +140,7 @@ app.include_router(datasets.router, prefix="/datasets", tags=["Datasets"])
 app.include_router(seed.router, prefix="/seed", tags=["Seed"])
 app.include_router(analysis.router, prefix="/analysis", tags=["Analysis"])
 app.include_router(hbl_area.router, prefix="/hbl-area", tags=["HBL Area"])
+app.include_router(species.router, prefix="/species", tags=["Species"])
 
 
 @app.get(
@@ -159,4 +164,5 @@ def root():
         "seed": "/seed",
         "analysis": "/analysis",
         "hbl_area": "/hbl-area",
+        "species": "/species",
     }

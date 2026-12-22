@@ -77,6 +77,15 @@ uv run uvicorn main:app --host 0.0.0.0 --port 8000
 |----------|-------------|
 | `GET /hbl-area` | Returns the Hudson Bay Lowlands study-area boundary as GeoJSON |
 
+### Species
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /species?keys=A,B` | Common names, GBIF key and photo credit per species key. Unknown keys are left out; more than 500 different keys returns 422 |
+| `GET /species/images/{key}.webp` | Photo thumbnail. `image` is null in `GET /species` when a species has none |
+
+The data comes from `data/gbif_species.json` and `data/species_images/`, both loaded at startup and produced by `data-processing/notebooks/05_gbif_richness.ipynb`.
+
 ### Seeding (authenticated)
 
 | Endpoint | Description |
@@ -138,6 +147,7 @@ api/
 |   |-- category.py         # Category schemas
 |   |-- dataset.py          # Dataset schemas
 |   |-- layer.py            # Layer schemas
+|   |-- species.py          # Species lookup schemas
 |   +-- shared_analysis.py  # SharedAnalysis schemas
 |-- routers/
 |   |-- health.py           # Health check
@@ -147,13 +157,15 @@ api/
 |   |-- layers.py           # GET /layers
 |   |-- seed.py             # POST /seed (X-Seed-Secret auth)
 |   |-- analysis.py         # POST /analysis, /analysis/v2, /analysis/v2/share
-|   +-- hbl_area.py         # GET /hbl-area
+|   |-- hbl_area.py         # GET /hbl-area
+|   +-- species.py          # GET /species, /species/images/{key}.webp
 |-- services/
 |   |-- analysis.py         # Geometry validation pipeline (area, scope, structural)
 |   |-- widgets.py          # WIDGET_CONFIG — declarative widget→layer→stats/chart map
 |   |-- zonal_stats.py      # Generic widget builder powered by exactextract
 |   |-- shared_analysis.py  # create/get/delete_expired for shared analyses
 |   |-- cleanup.py          # @repeat_at scheduled cleanup of expired shares
+|   |-- species.py          # In-memory species lookup
 |   +-- seed.py             # Upsert logic for categories/datasets/layers
 |-- tests/
 |   |-- conftest.py         # Test fixtures (DB session rollback isolation)
@@ -164,6 +176,7 @@ api/
 |   |-- test_datasets.py
 |   |-- test_layers.py
 |   |-- test_seed.py
+|   |-- test_species.py
 |   |-- test_analysis.py    # validation + per-widget stats/chart assertions
 |   +-- test_shared_analysis.py
 |-- Dockerfile              # Multi-stage Python build (python:3.12-slim)
