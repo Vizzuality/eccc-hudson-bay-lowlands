@@ -15,6 +15,7 @@ export interface PopupPlacementInput {
 export interface PopupPlacement {
   anchor: PopupAnchor;
   maxHeight: number;
+  shiftX: number;
 }
 
 export function getPopupPlacement({
@@ -31,12 +32,20 @@ export function getPopupPlacement({
   const halfWidth = content.width / 2;
   const leftEdge = map.insetLeft + EDGE_MARGIN;
   const rightEdge = map.width - EDGE_MARGIN;
-  const side =
-    point.x - halfWidth < leftEdge
-      ? "-left"
-      : point.x + halfWidth > rightEdge
-        ? "-right"
-        : "";
+  const overflowLeft = Math.max(0, leftEdge - (point.x - halfWidth));
+  const overflowRight = Math.max(0, point.x + halfWidth - rightEdge);
+  const fitsOnLeftAnchor = point.x + content.width <= rightEdge;
+  const fitsOnRightAnchor = point.x - content.width >= leftEdge;
+
+  let side = "";
+  let shiftX = 0;
+  if (overflowLeft > 0) {
+    if (fitsOnLeftAnchor) side = "-left";
+    else shiftX = overflowLeft;
+  } else if (overflowRight > 0) {
+    if (fitsOnRightAnchor) side = "-right";
+    else shiftX = -overflowRight;
+  }
 
   return {
     anchor: `${placeBelow ? "top" : "bottom"}${side}` as PopupAnchor,
@@ -44,5 +53,6 @@ export function getPopupPlacement({
       0,
       Math.min(POPUP_MAX_HEIGHT, placeBelow ? spaceBelow : spaceAbove),
     ),
+    shiftX,
   };
 }

@@ -25,6 +25,9 @@ export const queryKeys = createQueryKeyStore({
       { path, longitude, latitude },
     ],
   },
+  species: {
+    byKeys: (keys: string[]) => [{ keys }],
+  },
   sharedAnalysis: {
     byId: (id: string) => ({
       queryKey: [{ id }],

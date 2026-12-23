@@ -66,7 +66,11 @@ export interface InteractionKeyFormat {
 
 export interface InteractionConfig {
   keys: string[];
-  type: "feature-value" | "feature-detail" | "feature-properties";
+  type:
+    | "feature-value"
+    | "feature-detail"
+    | "feature-properties"
+    | "species-richness";
   event: "click";
   multi?: boolean;
   dedup_key?: string;
@@ -134,3 +138,10 @@ export interface SharedAnalysisResponse {
   geojson: unknown;
   created_at: string;
 }
+
+export interface SpeciesInfo {
+  name: { en: string | null; fr: string | null };
+  gbif_key: number | null;
+}
+
+export type SpeciesResponse = Record<string, SpeciesInfo>;

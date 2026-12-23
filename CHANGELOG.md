@@ -11,6 +11,11 @@ Releases are tagged `rc-vX.Y.Z` and deploy to staging (see [Deployment](docs/DEP
 ### Added
 
 - API: `GET /species` returns species common names and GBIF keys, and `GET /species/images/{key}.webp` serves photo thumbnails (the photos are not added yet, so `image` is null)
+- GBIF Species Richness: the map tooltip shows the number of species and a bar per kingdom, and "View all" opens a searchable list of the species in the hexagon, which is outlined on the map
+
+### Fixed
+
+- Map tooltip no longer runs off the side of the screen on phones
 
 ## [0.8.0] - 2026-12-17
 

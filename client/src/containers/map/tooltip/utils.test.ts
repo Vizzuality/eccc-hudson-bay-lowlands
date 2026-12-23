@@ -1,7 +1,11 @@
 import { point, polygon } from "@turf/turf";
 import { describe, expect, it } from "vitest";
 import type { InteractiveLayerEntry } from "@/containers/map/store";
-import { orderEntries, rasterEntriesAt } from "@/containers/map/tooltip/utils";
+import {
+  featureAt,
+  orderEntries,
+  rasterEntriesAt,
+} from "@/containers/map/tooltip/utils";
 import type { Layer } from "@/types";
 
 function entry(
@@ -90,5 +94,33 @@ describe("rasterEntriesAt", () => {
   it("returns an entry per visible raster while the HBL study area has not loaded", () => {
     const entries = rasterEntriesAt(layers, null, point([-70, 53]), undefined);
     expect(entries.map((e) => e.layerId)).toEqual(["carbon", "peat"]);
+  });
+});
+
+describe("featureAt", () => {
+  const square = (id: string, west: number) => ({
+    type: "Feature" as const,
+    properties: { id },
+    geometry: {
+      type: "Polygon" as const,
+      coordinates: [
+        [
+          [west, 0],
+          [west + 1, 0],
+          [west + 1, 1],
+          [west, 1],
+          [west, 0],
+        ],
+      ],
+    },
+  });
+  const features = [square("west", 0), square("east", 1)];
+
+  it("picks the feature under the pointer, not the first one nearby", () => {
+    expect(featureAt(features, point([1.1, 0.5])).properties.id).toBe("east");
+  });
+
+  it("falls back to the first one when the pointer is just outside", () => {
+    expect(featureAt(features, point([1.1, 1.1])).properties.id).toBe("west");
   });
 });

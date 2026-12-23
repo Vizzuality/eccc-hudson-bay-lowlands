@@ -520,5 +520,44 @@
       "title": "Vous ne trouvez pas les données dont vous avez besoin?",
       "description": "Dites-nous ce que vous cherchiez ou partagez un jeu de données que vous avez."
     }
+  },
+  "species": {
+    "observed": "{count, plural, one {espèce observée} other {espèces observées}}",
+    "by-kingdom": "Par règne",
+    "view-all": "{count, plural, one {Voir l’espèce} other {Voir les # espèces}}",
+    "back": "Retour à la carte",
+    "title": "Espèces dans l’hexagone actif",
+    "description": "{count, plural, one {# espèce recensée} other {# espèces recensées}} dans cet hexagone de {area} km², selon les données d’occurrence du GBIF de {years}. Sélectionnez un autre hexagone pour voir ses espèces.",
+    "search": "Rechercher par nom commun ou scientifique…",
+    "clear": "Effacer la recherche",
+    "all": "Toutes ({count})",
+    "kingdom-count": "{kingdom} ({count})",
+    "count": "{count, plural, one {# espèce} other {# espèces}}",
+    "records": "{count, plural, one {# donnée} other {# données}}",
+    "sort": {
+      "label": "Trier les espèces",
+      "records": "Les plus recensées d’abord",
+      "name": "Nom A–Z"
+    },
+    "empty": "Aucune espèce ne correspond à votre recherche.",
+    "attribution": "Données sur les espèces © GBIF.org.",
+    "kingdoms": {
+      "animalia": "Animalia",
+      "plantae": "Plantae",
+      "fungi": "Fungi",
+      "chromista": "Chromista",
+      "bacillati": "Bacillati"
+    },
+    "iucn": {
+      "EX": "Éteinte",
+      "EW": "Éteinte à l'état sauvage",
+      "CR": "En danger critique",
+      "EN": "En danger",
+      "VU": "Vulnérable",
+      "NT": "Quasi menacée",
+      "LC": "Préoccupation mineure",
+      "DD": "Données insuffisantes",
+      "NE": "Non évaluée"
+    }
   }
 }

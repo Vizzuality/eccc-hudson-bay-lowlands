@@ -16,14 +16,19 @@ import {
   interactiveLayerAtom,
 } from "@/containers/map/store";
 import RasterPointTooltip from "@/containers/map/tooltip/components/raster-point";
+import SpeciesRichnessTooltip from "@/containers/map/tooltip/components/species-richness";
 import MapPopup from "@/containers/map/tooltip/popup";
 import MapPopupItem from "@/containers/map/tooltip/popup/item";
 import TooltipRow from "@/containers/map/tooltip/row";
 import {
+  featureAt,
   isCompactEntry,
   orderEntries,
   rasterEntriesAt,
 } from "@/containers/map/tooltip/utils";
+import { speciesListAtom } from "@/containers/species/store";
+import { useCloseSpeciesList } from "@/containers/species/use-close-species-list";
+import { parseHexagon } from "@/containers/species/utils";
 import { useHblAreaRaw } from "@/hooks/use-hbl-area";
 import { useApiTranslation } from "@/i18n/api-translation";
 import { API } from "@/lib/api";
@@ -63,6 +68,9 @@ const MapTooltip = () => {
   const { mapStatus } = useMapStatus();
   const { layersSettings } = useSyncLayersSettings();
   const [interactiveLayer, setInteractiveLayer] = useAtom(interactiveLayerAtom);
+  const [speciesList, setSpeciesList] = useAtom(speciesListAtom);
+  const isSpeciesListOpen = speciesList !== null;
+  useCloseSpeciesList();
   const { getTranslation } = useApiTranslation();
   const { data: hblArea } = useHblAreaRaw();
 
@@ -159,6 +167,21 @@ const MapTooltip = () => {
         }
 
         const { interactionConfig } = meta;
+        const isSpeciesRichness = interactionConfig.type === "species-richness";
+        const clickedFeature = isSpeciesRichness
+          ? featureAt(styleFeatures, clickPoint)
+          : styleFeatures[0];
+
+        if (isSpeciesListOpen && isSpeciesRichness) {
+          setSpeciesList(
+            parseHexagon(clickedFeature.properties ?? {}, {
+              dataLayerId: meta.dataLayerId,
+              styleId,
+            }),
+          );
+          continue;
+        }
+
         const legendItems =
           meta.legendConfig?.type === "basic" ? meta.legendConfig.items : null;
 
@@ -179,7 +202,7 @@ const MapTooltip = () => {
           featureList = [
             {
               properties: extractFeatureProperties(
-                styleFeatures[0],
+                clickedFeature,
                 interactionConfig.keys,
               ),
             },
@@ -221,6 +244,8 @@ const MapTooltip = () => {
       setInteractiveLayer,
       mapStatus,
       hblArea,
+      isSpeciesListOpen,
+      setSpeciesList,
     ],
   );
 
@@ -370,6 +395,17 @@ const LayerEntryContent: FC<{
         legendItems={layer.legendItems}
         longitude={longitude}
         latitude={latitude}
+      />
+    );
+  }
+
+  if (layer.type === "species-richness") {
+    return (
+      <SpeciesRichnessTooltip
+        hexagon={parseHexagon(layer.features[0].properties, {
+          dataLayerId: layer.dataLayerId,
+          styleId: layer.layerId,
+        })}
       />
     );
   }

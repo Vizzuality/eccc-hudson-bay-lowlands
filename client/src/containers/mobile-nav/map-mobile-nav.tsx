@@ -1,4 +1,5 @@
 "use client";
+import { useSetAtom } from "jotai";
 import { LayersIcon, MapIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -11,12 +12,19 @@ import {
   ANALYSIS_CTA_TRANSITION_NAME,
   MobileNav,
 } from "@/containers/mobile-nav";
+import { speciesListAtom } from "@/containers/species/store";
 import { withViewTransition } from "@/lib/view-transition";
 
 export function MapMobileNav() {
   const t = useTranslations("mobile-nav");
   const { mapStatus, setMapStatus } = useMapStatus();
   const { mobileView, setMobileView } = useMobileView();
+  const setSpeciesList = useSetAtom(speciesListAtom);
+
+  const openView = (view: MobileView | null) => {
+    setSpeciesList(null);
+    setMobileView(view);
+  };
 
   if (mapStatus !== MapStatus.default) return null;
 
@@ -29,14 +37,14 @@ export function MapMobileNav() {
           label: t("map"),
           icon: MapIcon,
           current: mobileView === null,
-          onClick: () => setMobileView(null),
+          onClick: () => openView(null),
         },
         {
           id: "data",
           label: t("data"),
           icon: LayersIcon,
           current: mobileView === MobileView.data,
-          onClick: () => setMobileView(MobileView.data),
+          onClick: () => openView(MobileView.data),
           tour: "mobile-data",
         },
       ]}
