@@ -524,7 +524,7 @@
   "species": {
     "observed": "species observed",
     "by-kingdom": "By kingdom",
-    "view-all": "View all {count} species",
+    "view-all": "{count, plural, one {View # species} other {View all # species}}",
     "back-to": {
       "map": "Back to map",
       "datasets": "Back to datasets"

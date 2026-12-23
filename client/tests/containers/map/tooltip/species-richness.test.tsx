@@ -9,13 +9,13 @@ import { speciesListAtom } from "@/containers/species/store";
 import messages from "@/i18n/messages/en.json";
 import { HEXAGON } from "@/tests/containers/species/fixtures";
 
-function renderTooltip() {
+function renderTooltip(hexagon = HEXAGON) {
   const store = createStore();
   store.set(interactiveLayerAtom, { longitude: 0, latitude: 0, layers: [] });
   render(
     <Provider store={store}>
       <NextIntlClientProvider locale="en" messages={messages}>
-        <SpeciesRichnessTooltip hexagon={HEXAGON} />
+        <SpeciesRichnessTooltip hexagon={hexagon} />
       </NextIntlClientProvider>
     </Provider>,
   );
@@ -33,6 +33,18 @@ describe("SpeciesRichnessTooltip", () => {
         ?.querySelector<HTMLElement>("[data-slot=kingdom-bar]")?.style.width;
     expect(barOf("Animalia")).toBe("100%");
     expect(barOf("Plantae")).toBe("50%");
+  });
+
+  it('leaves "all" out of the button when the hexagon has one species', () => {
+    renderTooltip({
+      ...HEXAGON,
+      kingdoms: [{ kingdom: "animalia", count: 1 }],
+      species: HEXAGON.species.slice(0, 1),
+    });
+
+    expect(
+      screen.getByRole("button", { name: "View 1 species" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the list of its hexagon and closes the tooltip", async () => {
