@@ -114,12 +114,14 @@ describe("@containers/species/list", () => {
   it("links to GBIF only the species with a GBIF key", async () => {
     renderList();
 
-    const link = (await rowOf("Caribou")).getByRole("link");
+    const caribou = await rowOf("Caribou");
+    const link = caribou.getByRole("link", { name: /^View Caribou on GBIF/ });
     expect(link).toHaveAttribute(
       "href",
       "https://www.gbif.org/species/5220114",
     );
     expect(link).toHaveAttribute("target", "_blank");
+    expect(link).not.toContainElement(caribou.getByText("Caribou"));
     expect(
       (await rowOf("Canada goose")).queryByRole("link"),
     ).not.toBeInTheDocument();
