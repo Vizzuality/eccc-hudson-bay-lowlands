@@ -34,7 +34,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_SKELETON_ROWS = 8;
 
-const SpeciesList: FC<{ hexagon: SpeciesHexagon }> = ({ hexagon }) => {
+const SpeciesList: FC<{
+  hexagon: SpeciesHexagon;
+  backTo?: "map" | "datasets";
+}> = ({ hexagon, backTo = "map" }) => {
   const t = useTranslations("species");
   const locale = useLocale();
   const format = useFormatter();
@@ -64,7 +67,7 @@ const SpeciesList: FC<{ hexagon: SpeciesHexagon }> = ({ hexagon }) => {
   ];
 
   return (
-    <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:block!">
+    <ScrollArea className="@container min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:block!">
       <div className="space-y-4 px-6 pb-12 max-lg:pb-32">
         <Button
           variant="clean"
@@ -72,13 +75,13 @@ const SpeciesList: FC<{ hexagon: SpeciesHexagon }> = ({ hexagon }) => {
           className="h-5 rounded-sm text-xs font-bold tracking-[1.8px] uppercase"
         >
           <ArrowLeftIcon aria-hidden />
-          {t("back")}
+          {t(`back-to.${backTo}`)}
         </Button>
         <header className="space-y-3">
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-4xl outline-none max-lg:text-xl"
+            className="text-xl outline-none lg:@md:text-4xl"
           >
             {t("title")}
           </h1>

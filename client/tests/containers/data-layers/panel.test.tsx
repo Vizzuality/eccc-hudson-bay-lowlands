@@ -1,20 +1,23 @@
 import { render, screen } from "@testing-library/react";
+import { createStore, Provider } from "jotai";
 import { NextIntlClientProvider } from "next-intl";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import { act } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { speciesListAtom } from "@/containers/species/store";
 import messages from "@/i18n/messages/en.json";
+import { HEXAGON } from "@/tests/containers/species/fixtures";
 import { DATA_LAYERS } from "@/tests/helpers/mocks";
 
-vi.mock("@/app/[locale]/url-store", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/app/[locale]/url-store")>();
-  return {
-    ...actual,
-    useMapAnalysis: vi.fn(() => ({
-      datasets: true,
-      setDatasets: vi.fn(),
-    })),
-  };
-});
+const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
+
+vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: mockIsMobile }));
+
+vi.mock("@/containers/species/list", () => ({
+  default: ({ backTo }: { backTo?: string }) => (
+    <div data-testid="species-list" data-back-to={backTo} />
+  ),
+}));
 
 vi.mock("@/hooks/use-datasets", () => ({
   useTranslatedDatasets: vi.fn(() => ({
@@ -46,14 +49,21 @@ vi.mock("@/components/ui/scroll-area", () => ({
   ),
 }));
 
-const renderPanel = async () => {
+const renderPanel = async (
+  searchParams = "?datasets=true",
+  store = createStore(),
+) => {
   const { default: DataLayersPanel } = await import(
     "@/containers/data-layers/panel"
   );
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <DataLayersPanel />
-    </NextIntlClientProvider>,
+    <NuqsTestingAdapter searchParams={searchParams}>
+      <Provider store={store}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <DataLayersPanel />
+        </NextIntlClientProvider>
+      </Provider>
+    </NuqsTestingAdapter>,
   );
 };
 
@@ -61,7 +71,48 @@ describe("@containers/data-layers/panel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     capturedListProps = {};
+    mockIsMobile.mockReturnValue(false);
   });
+
+  it.each([
+    ["open", "?mapStatus=analysis&datasets=true", "datasets"],
+    ["closed", "?mapStatus=analysis", "map"],
+  ])(
+    "shows the species list during an analysis, then goes back to %s",
+    async (state, searchParams, backTo) => {
+      const store = createStore();
+      store.set(speciesListAtom, HEXAGON);
+      const { container } = await renderPanel(searchParams, store);
+      const panel = container.firstElementChild;
+
+      expect(screen.getByTestId("species-list")).toHaveAttribute(
+        "data-back-to",
+        backTo,
+      );
+      expect(screen.queryByTestId("data-layers-list")).not.toBeInTheDocument();
+      expect(panel).toHaveAttribute("data-state", "open");
+
+      act(() => store.set(speciesListAtom, null));
+
+      expect(screen.queryByTestId("species-list")).not.toBeInTheDocument();
+      expect(panel).toHaveAttribute("data-state", state);
+    },
+  );
+
+  it.each([
+    ["outside an analysis", "?datasets=true", false],
+    ["on mobile", "?mapStatus=analysis", true],
+  ])(
+    "does not mount a second species list %s",
+    async (_, searchParams, isMobile) => {
+      mockIsMobile.mockReturnValue(isMobile);
+      const store = createStore();
+      store.set(speciesListAtom, HEXAGON);
+      await renderPanel(searchParams, store);
+
+      expect(screen.queryByTestId("species-list")).not.toBeInTheDocument();
+    },
+  );
 
   it("renders DataLayersList with fetched datasets", async () => {
     await renderPanel();

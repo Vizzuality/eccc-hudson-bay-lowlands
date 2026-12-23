@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createStore, Provider } from "jotai";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import {
@@ -8,7 +9,9 @@ import {
   useMapStatus,
 } from "@/app/[locale]/url-store";
 import MainButton from "@/containers/map/analyze-button/main-button";
+import { speciesListAtom } from "@/containers/species/store";
 import messages from "@/i18n/messages/en.json";
+import { HEXAGON } from "@/tests/containers/species/fixtures";
 
 vi.mock("@/app/[locale]/url-store", () => ({
   MapStatus: { default: "default", upload: "upload", analysis: "analysis" },
@@ -51,11 +54,13 @@ function setupHooks(mapStatus: MapStatus, datasets = false) {
   });
 }
 
-const renderMainButton = () => {
+const renderMainButton = (store = createStore()) => {
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <MainButton />
-    </NextIntlClientProvider>,
+    <Provider store={store}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <MainButton />
+      </NextIntlClientProvider>
+    </Provider>,
   );
 };
 
@@ -129,6 +134,22 @@ describe("@containers/map/analyze-button/main-button", () => {
 
     expect(mockSetDatasets).toHaveBeenCalledWith(false);
   });
+
+  it.each([true, false])(
+    "swaps the species list for the datasets when datasets is %s",
+    async (datasets) => {
+      setupHooks(MapStatus.analysis, datasets);
+      const store = createStore();
+      store.set(speciesListAtom, HEXAGON);
+      const user = userEvent.setup();
+      renderMainButton(store);
+
+      await user.click(screen.getByRole("button", { name: /datasets/i }));
+
+      expect(store.get(speciesListAtom)).toBeNull();
+      expect(mockSetDatasets).toHaveBeenCalledWith(true);
+    },
+  );
 
   it("renders fallback icon and no text for an unrecognized mapStatus", async () => {
     setupHooks("unknown" as MapStatus);

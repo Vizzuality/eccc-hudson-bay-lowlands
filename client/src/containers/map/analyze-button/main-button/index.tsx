@@ -1,4 +1,5 @@
 import { TooltipPortal } from "@radix-ui/react-tooltip";
+import { useAtom } from "jotai";
 import { MousePointerClickIcon, PlusIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { FC } from "react";
@@ -10,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
 import { TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { speciesListAtom } from "@/containers/species/store";
 
 const MainButtonIcon: FC<{ mapStatus: MapStatus; datasets: boolean }> = ({
   mapStatus,
@@ -45,6 +47,8 @@ const MainButton: FC = () => {
   const t = useTranslations("analysis");
   const { mapStatus, setMapStatus } = useMapStatus();
   const { datasets, setDatasets } = useMapAnalysis();
+  const [speciesList, setSpeciesList] = useAtom(speciesListAtom);
+  const showsDatasets = datasets && speciesList === null;
   const popoverOpen = mapStatus === MapStatus.upload;
   const handleButtonClick = () => {
     switch (mapStatus) {
@@ -55,7 +59,8 @@ const MainButton: FC = () => {
         setMapStatus(MapStatus.default);
         break;
       case MapStatus.analysis:
-        setDatasets(!datasets);
+        setSpeciesList(null);
+        setDatasets(!showsDatasets);
         break;
       default:
         break;
@@ -72,7 +77,7 @@ const MainButton: FC = () => {
             data-tour="analyze"
             onClick={handleButtonClick}
           >
-            <MainButtonIcon mapStatus={mapStatus} datasets={datasets} />
+            <MainButtonIcon mapStatus={mapStatus} datasets={showsDatasets} />
             {getMainButtonText(mapStatus, t)}
           </Button>
         </TooltipTrigger>

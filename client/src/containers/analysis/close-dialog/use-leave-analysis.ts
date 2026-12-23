@@ -1,3 +1,4 @@
+import { useSetAtom } from "jotai";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback } from "react";
 import {
@@ -6,6 +7,7 @@ import {
   useMapStatus,
   useMobileView,
 } from "@/app/[locale]/url-store";
+import { speciesListAtom } from "@/containers/species/store";
 import useAnalysisSettings, {
   useSetAnalysisResult,
 } from "@/hooks/use-analysis-settings";
@@ -19,16 +21,19 @@ export function useLeaveAnalysis() {
   const { setMobileView } = useMobileView();
   const { setDatasets } = useMapAnalysis();
   const setAnalysisResult = useSetAnalysisResult();
+  const setSpeciesList = useSetAtom(speciesListAtom);
   const [, setAnalysisSettings, initialAnalysisSettings] =
     useAnalysisSettings();
 
   const resetAnalysis = useCallback(() => {
+    setSpeciesList(null);
     setAnalysisResult(null);
     setAnalysisSettings(initialAnalysisSettings);
     setMapStatus(MapStatus.default);
     setMobileView(null);
     setDatasets(null);
   }, [
+    setSpeciesList,
     setAnalysisResult,
     setAnalysisSettings,
     initialAnalysisSettings,
@@ -39,6 +44,7 @@ export function useLeaveAnalysis() {
 
   const leaveAnalysis = useCallback(async () => {
     if (sharedAnalysisId) {
+      setSpeciesList(null);
       router.push("/");
       return;
     }
@@ -56,7 +62,7 @@ export function useLeaveAnalysis() {
     }
 
     resetAnalysis();
-  }, [sharedAnalysisId, router, resetAnalysis]);
+  }, [sharedAnalysisId, router, resetAnalysis, setSpeciesList]);
 
   return { leaveAnalysis, resetAnalysis };
 }

@@ -21,7 +21,7 @@ export function useCloseSpeciesList() {
     dataLayerId !== undefined &&
     layerIds.includes(dataLayerId) &&
     layersSettings?.[dataLayerId]?.visibility !== false &&
-    mapStatus === MapStatus.default &&
+    mapStatus !== MapStatus.upload &&
     !isTourOpen;
 
   useEffect(() => {

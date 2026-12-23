@@ -525,7 +525,10 @@
     "observed": "{count, plural, one {espèce observée} other {espèces observées}}",
     "by-kingdom": "Par règne",
     "view-all": "{count, plural, one {Voir l’espèce} other {Voir les # espèces}}",
-    "back": "Retour à la carte",
+    "back-to": {
+      "map": "Retour à la carte",
+      "datasets": "Retour aux jeux de données"
+    },
     "title": "Espèces dans l’hexagone actif",
     "description": "{count, plural, one {# espèce recensée} other {# espèces recensées}} dans cet hexagone de {area} km², selon les données d’occurrence du GBIF de {years}. Sélectionnez un autre hexagone pour voir ses espèces.",
     "search": "Rechercher par nom commun ou scientifique…",

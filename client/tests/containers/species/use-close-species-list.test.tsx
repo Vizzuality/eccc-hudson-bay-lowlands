@@ -25,17 +25,17 @@ function renderAt(searchParams: string) {
 }
 
 describe("useCloseSpeciesList", () => {
-  it("keeps the list open while its layer is visible", () => {
-    const store = renderAt("?layers=richness");
-
-    expect(store.get(speciesListAtom)).toBe(HEXAGON);
+  it.each([
+    ["on the map", "?layers=richness"],
+    ["during an analysis", "?layers=richness&mapStatus=analysis"],
+  ])("keeps the list open %s while its layer is visible", (_, searchParams) => {
+    expect(renderAt(searchParams).get(speciesListAtom)).toBe(HEXAGON);
   });
 
   it.each([
     ["its layer is removed", "?layers=other"],
     ["its layer is hidden", `?layers=richness&layers-settings=${hidden}`],
     ["an upload starts", "?layers=richness&mapStatus=upload"],
-    ["an analysis is open", "?layers=richness&mapStatus=analysis"],
   ])("closes the list when %s", (_, searchParams) => {
     expect(renderAt(searchParams).get(speciesListAtom)).toBeNull();
   });

@@ -525,7 +525,10 @@
     "observed": "species observed",
     "by-kingdom": "By kingdom",
     "view-all": "View all {count} species",
-    "back": "Back to map",
+    "back-to": {
+      "map": "Back to map",
+      "datasets": "Back to datasets"
+    },
     "title": "Species in active hexagon",
     "description": "{count} species recorded in this {area} km² hexagon, based on GBIF occurrence records from {years}. Select another hexagon to see its species.",
     "search": "Search by common or scientific name…",
