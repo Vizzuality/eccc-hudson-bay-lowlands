@@ -16,6 +16,7 @@ Releases are tagged `rc-vX.Y.Z` and deploy to staging (see [Deployment](docs/DEP
 ### Fixed
 
 - Map tooltip no longer runs off the side of the screen on phones
+- Tapping the map on a touch screen opens the tooltip, for every layer
 
 ## [0.8.0] - 2026-12-17
 

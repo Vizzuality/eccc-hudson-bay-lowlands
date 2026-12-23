@@ -543,6 +543,7 @@
       "name": "Name A–Z"
     },
     "empty": "No species match your search.",
+    "view-on-gbif": "View {name} on GBIF (opens in a new tab)",
     "attribution": "Species data © GBIF.org.",
     "kingdoms": {
       "animalia": "Animalia",

@@ -17,6 +17,7 @@ import {
 } from "@/containers/map/store";
 import RasterPointTooltip from "@/containers/map/tooltip/components/raster-point";
 import SpeciesRichnessTooltip from "@/containers/map/tooltip/components/species-richness";
+import { onMapTap } from "@/containers/map/tooltip/on-map-tap";
 import MapPopup from "@/containers/map/tooltip/popup";
 import MapPopupItem from "@/containers/map/tooltip/popup/item";
 import TooltipRow from "@/containers/map/tooltip/row";
@@ -128,7 +129,7 @@ const MapTooltip = () => {
   );
 
   const handleClick = useCallback(
-    (e: mapboxgl.MapMouseEvent) => {
+    (e: mapboxgl.MapMouseEvent | mapboxgl.MapTouchEvent) => {
       if (
         !map ||
         (mapboxLayerIds.length === 0 && rasterLayers.length === 0) ||
@@ -279,6 +280,7 @@ const MapTooltip = () => {
       return;
 
     map.on("click", handleClick);
+    const offMapTap = onMapTap(map, handleClick);
     for (const id of mapboxLayerIds) {
       if (id === HBL_RESTRICTED_LAYER_ID) {
         map.on("mousemove", id, handleRestrictedMouseMove);
@@ -289,6 +291,7 @@ const MapTooltip = () => {
     }
     return () => {
       map.off("click", handleClick);
+      offMapTap();
       for (const id of mapboxLayerIds) {
         if (id === HBL_RESTRICTED_LAYER_ID) {
           map.off("mousemove", id, handleRestrictedMouseMove);
