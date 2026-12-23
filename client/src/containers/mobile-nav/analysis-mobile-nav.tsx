@@ -1,4 +1,5 @@
 "use client";
+import { useSetAtom } from "jotai";
 import { FileChartLineIcon, LayersIcon, MapIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import {
 } from "@/app/[locale]/url-store";
 import CloseDialog from "@/containers/analysis/close-dialog";
 import { MobileNav } from "@/containers/mobile-nav";
+import { speciesListAtom } from "@/containers/species/store";
 
 export function AnalysisMobileNav() {
   const t = useTranslations("mobile-nav");
@@ -17,6 +19,13 @@ export function AnalysisMobileNav() {
   const { mapStatus } = useMapStatus();
   const { mobileView, setMobileView } = useMobileView();
   const [showCloseDialog, setShowCloseDialog] = useState(false);
+
+  const setSpeciesList = useSetAtom(speciesListAtom);
+
+  const openView = (view: MobileView | null) => {
+    setSpeciesList(null);
+    setMobileView(view);
+  };
 
   if (mapStatus !== MapStatus.analysis) return null;
 
@@ -30,21 +39,21 @@ export function AnalysisMobileNav() {
             label: t("analysis"),
             icon: FileChartLineIcon,
             current: mobileView === MobileView.results,
-            onClick: () => setMobileView(MobileView.results),
+            onClick: () => openView(MobileView.results),
           },
           {
             id: "map",
             label: t("map"),
             icon: MapIcon,
             current: mobileView === null,
-            onClick: () => setMobileView(null),
+            onClick: () => openView(null),
           },
           {
             id: "data",
             label: t("data"),
             icon: LayersIcon,
             current: mobileView === MobileView.data,
-            onClick: () => setMobileView(MobileView.data),
+            onClick: () => openView(MobileView.data),
           },
         ]}
         trailingAction={{

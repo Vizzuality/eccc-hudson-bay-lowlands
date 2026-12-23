@@ -18,12 +18,12 @@ import {
   useIsMobileDataViewOpen,
   useIsMobileResultsViewOpen,
   useLayerIds,
-  useMapAnalysis,
   useMapBasemap,
   useMapStatus,
   useSyncLayersSettings,
 } from "@/app/[locale]/url-store";
 import DownloadWatermark from "@/components/download-watermark";
+import { useDatasetsPanel } from "@/containers/data-layers/use-datasets-panel";
 import { AnalysisAreaMask } from "@/containers/map/analysis-area-mask";
 import AnalyzeButton from "@/containers/map/analyze-button";
 import {
@@ -97,7 +97,7 @@ const MapContainer = ({ className, children, ...props }: MapContainerProps) => {
   const [isAnalyzing] = useIsAnalyzing();
   const { mapStatus } = useMapStatus();
   const [{ geometry: analysisGeometry }] = useAnalysisSettings();
-  const { datasets } = useMapAnalysis();
+  const { isOpen: isDatasetsPanelOpen } = useDatasetsPanel();
   const prevMapStatusRef = useRef<MapStatus | null>(null);
   const [initialInset, setInitialInset] = useState<number | null>(null);
   const isMobile = useIsMobile();
@@ -114,11 +114,11 @@ const MapContainer = ({ className, children, ...props }: MapContainerProps) => {
     const sidebar = Number.parseFloat(
       style.getPropertyValue("--sidebar-width"),
     );
-    const panel = datasets
+    const panel = isDatasetsPanelOpen
       ? Number.parseFloat(style.getPropertyValue("--datasets-panel-width"))
       : 0;
     return (sidebar || 0) + (panel || 0);
-  }, [isMobile, isSidebarOpen, datasets]);
+  }, [isMobile, isSidebarOpen, isDatasetsPanelOpen]);
 
   useLayoutEffect(() => {
     setInitialInset((current) => current ?? getInset());
@@ -221,7 +221,7 @@ const MapContainer = ({ className, children, ...props }: MapContainerProps) => {
         (isMobileDataViewOpen || isMobileResultsViewOpen || isSpeciesListOpen)
       }
       data-sidebar={isSidebarOpen ? "open" : "closed"}
-      data-datasets={datasets ? "open" : "closed"}
+      data-datasets={isDatasetsPanelOpen ? "open" : "closed"}
       className={cn(
         "relative isolate h-full w-full flex-1 overflow-hidden bg-white lg:absolute lg:inset-0",
         "[--map-inset:0px] lg:data-[sidebar=open]:[--map-inset:var(--sidebar-width)] lg:data-[sidebar=open]:data-[datasets=open]:[--map-inset:calc(var(--sidebar-width)+var(--datasets-panel-width))]",
