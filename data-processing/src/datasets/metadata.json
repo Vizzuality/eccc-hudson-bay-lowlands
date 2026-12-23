@@ -3287,8 +3287,8 @@
               "unit": "",
               "metadata": {
                 "title": {
-                  "en": "GBIF Species Richness",
-                  "fr": "Richesse spécifique GBIF"
+                  "en": "Species Richness",
+                  "fr": "Richesse spécifique"
                 },
                 "description": {
                   "en": "Species richness calculated from GBIF presence records in the lowlands of Hudson Bay, shown at three ISEA3H grid levels according to the zoom level: level 12 (zoom 3 to 5), level 14 (zoom 6 to 8) and level 16 (zoom 9 to 14). Low species richness does not necessarily mean low biodiversity and may simply reflect the fact that an area has not been studied.",
@@ -3373,16 +3373,16 @@
                       "value": 1,
                       "color": "#2f0863",
                       "label": {
-                        "en": "1",
-                        "fr": "1"
+                        "en": "min",
+                        "fr": "min"
                       }
                     },
                     {
                       "value": 208,
                       "color": "#ebe64c",
                       "label": {
-                        "en": "208",
-                        "fr": "208"
+                        "en": "max",
+                        "fr": "max"
                       }
                     }
                   ]
