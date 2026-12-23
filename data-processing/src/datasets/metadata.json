@@ -3389,6 +3389,7 @@
                 },
                 "interaction_config": {
                   "keys": [
+                    "isea3h_cell_code",
                     "richness",
                     "n_records",
                     "area_km2",
@@ -3406,7 +3407,7 @@
                     "species_chromista",
                     "species_bacillati"
                   ],
-                  "type": "feature-properties",
+                  "type": "species-richness",
                   "event": "click"
                 }
               }

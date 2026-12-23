@@ -1,5 +1,6 @@
 "use client";
 
+import { useAtomValue } from "jotai";
 import type { PaddingOptions } from "mapbox-gl";
 import {
   useCallback,
@@ -54,6 +55,7 @@ import {
   MAP_INSET_DURATION_MS,
   MAP_INSET_TRANSITION,
 } from "@/containers/map-layout/constants";
+import { speciesListAtom } from "@/containers/species/store";
 import { env } from "@/env";
 import useAnalysisSettings, {
   useIsAnalyzing,
@@ -103,6 +105,7 @@ const MapContainer = ({ className, children, ...props }: MapContainerProps) => {
   const isSidebarOpen = mapStatus !== MapStatus.upload;
   const isMobileDataViewOpen = useIsMobileDataViewOpen();
   const isMobileResultsViewOpen = useIsMobileResultsViewOpen();
+  const isSpeciesListOpen = useAtomValue(speciesListAtom) !== null;
 
   const getInset = useCallback(() => {
     const el = containerRef.current;
@@ -213,7 +216,10 @@ const MapContainer = ({ className, children, ...props }: MapContainerProps) => {
   return (
     <div
       ref={containerRef}
-      inert={isMobile && (isMobileDataViewOpen || isMobileResultsViewOpen)}
+      inert={
+        isMobile &&
+        (isMobileDataViewOpen || isMobileResultsViewOpen || isSpeciesListOpen)
+      }
       data-sidebar={isSidebarOpen ? "open" : "closed"}
       data-datasets={datasets ? "open" : "closed"}
       className={cn(

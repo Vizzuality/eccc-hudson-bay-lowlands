@@ -47,6 +47,11 @@ export const getCogPointConfig = (
   params: { url: path },
 });
 
+export const getSpeciesConfig = (keys: string[]): AxiosRequestConfig => ({
+  url: "/species",
+  params: { keys: keys.join(",") },
+});
+
 export const getHblAreaConfig: AxiosRequestConfig = {
   url: "/hbl-area",
 };

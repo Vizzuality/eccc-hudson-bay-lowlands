@@ -4,6 +4,18 @@ import type { LayersSettings } from "@/app/[locale]/url-store";
 import type { InteractiveLayerEntry } from "@/containers/map/store";
 import type { Layer } from "@/types";
 
+export function featureAt<T extends Feature>(
+  features: T[],
+  clickPoint: Feature<Point>,
+): T {
+  const underPointer = features.find(
+    ({ geometry }) =>
+      (geometry.type === "Polygon" || geometry.type === "MultiPolygon") &&
+      booleanPointInPolygon(clickPoint, geometry),
+  );
+  return underPointer ?? features[0];
+}
+
 export function isCompactEntry(entry: InteractiveLayerEntry): boolean {
   return entry.type === "feature-value" || entry.type === "raster-point";
 }

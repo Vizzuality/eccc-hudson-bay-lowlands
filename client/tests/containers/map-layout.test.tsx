@@ -13,6 +13,9 @@ vi.mock("@/containers/mobile-data-view", () => ({
 vi.mock("@/containers/mobile-results-view", () => ({
   default: () => null,
 }));
+vi.mock("@/containers/species/mobile-view", () => ({
+  default: () => null,
+}));
 
 vi.mock("@/containers/mobile-nav/map-mobile-nav", () => ({
   MapMobileNav: () => null,

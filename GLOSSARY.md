@@ -46,8 +46,12 @@ The number of different species recorded in a hexagon, from GBIF occurrence reco
 _Avoid_: species count, number of observations
 
 **Species list**:
-The panel that lists every species recorded in the selected hexagon, opened from the map tooltip.
+The panel that lists every species recorded in the active hexagon, opened from the map tooltip.
 _Avoid_: species panel, species popup
+
+**Active hexagon**:
+The hexagon whose species the species list shows, outlined on the map.
+_Avoid_: selected hexagon
 
 **Common name**:
 A species' everyday name in English or French; many species have none in one or both languages, and the scientific name is shown instead.

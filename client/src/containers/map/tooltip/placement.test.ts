@@ -9,7 +9,7 @@ describe("getPopupPlacement", () => {
   it("opens on the side with more room and caps the height when neither side fits", () => {
     expect(
       getPopupPlacement({ point: { x: 804, y: 427 }, map, content: tall }),
-    ).toEqual({ anchor: "bottom", maxHeight: 403 });
+    ).toEqual({ anchor: "bottom", maxHeight: 403, shiftX: 0 });
   });
 
   it("opens below the point when there is no room above", () => {
@@ -32,4 +32,20 @@ describe("getPopupPlacement", () => {
         .anchor,
     ).toBe("bottom-right");
   });
+
+  it.each([
+    [262, -44],
+    [130, 42],
+  ])(
+    "slides the card into view on a phone when neither side fits (x=%i)",
+    (x, shiftX) => {
+      expect(
+        getPopupPlacement({
+          point: { x, y: 400 },
+          map: { width: 390, height: 736, insetLeft: 0 },
+          content: { width: 328, height: 240 },
+        }),
+      ).toMatchObject({ anchor: "bottom", shiftX });
+    },
+  );
 });

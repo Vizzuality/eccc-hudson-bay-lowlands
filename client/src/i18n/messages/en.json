@@ -520,5 +520,44 @@
       "title": "Can’t find the data you need?",
       "description": "Tell us what you were looking for, or share a dataset you have."
     }
+  },
+  "species": {
+    "observed": "species observed",
+    "by-kingdom": "By kingdom",
+    "view-all": "View all {count} species",
+    "back": "Back to map",
+    "title": "Species in active hexagon",
+    "description": "{count} species recorded in this {area} km² hexagon, based on GBIF occurrence records from {years}. Select another hexagon to see its species.",
+    "search": "Search by common or scientific name…",
+    "clear": "Clear search",
+    "all": "All ({count})",
+    "kingdom-count": "{kingdom} ({count})",
+    "count": "{count} species",
+    "records": "{count, plural, one {# record} other {# records}}",
+    "sort": {
+      "label": "Sort species",
+      "records": "Most recorded first",
+      "name": "Name A–Z"
+    },
+    "empty": "No species match your search.",
+    "attribution": "Species data © GBIF.org.",
+    "kingdoms": {
+      "animalia": "Animalia",
+      "plantae": "Plantae",
+      "fungi": "Fungi",
+      "chromista": "Chromista",
+      "bacillati": "Bacillati"
+    },
+    "iucn": {
+      "EX": "Extinct",
+      "EW": "Extinct in the Wild",
+      "CR": "Critically Endangered",
+      "EN": "Endangered",
+      "VU": "Vulnerable",
+      "NT": "Near Threatened",
+      "LC": "Least Concern",
+      "DD": "Data Deficient",
+      "NE": "Not Evaluated"
+    }
   }
 }

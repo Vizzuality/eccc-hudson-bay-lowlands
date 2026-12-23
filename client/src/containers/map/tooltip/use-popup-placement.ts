@@ -15,7 +15,7 @@ const usePopupPlacement = () => {
 
     const update = () => {
       const container = map.getContainer();
-      const { anchor, maxHeight } = getPopupPlacement({
+      const { anchor, maxHeight, shiftX } = getPopupPlacement({
         point: map.project(popup.getLngLat()),
         map: {
           width: container.clientWidth,
@@ -26,6 +26,10 @@ const usePopupPlacement = () => {
       });
 
       frame.style.maxHeight = `${maxHeight}px`;
+      const card = popup
+        .getElement()
+        ?.querySelector<HTMLElement>(".mapboxgl-popup-content");
+      if (card) card.style.transform = shiftX ? `translateX(${shiftX}px)` : "";
       if (popup.options.anchor !== anchor) {
         popup.options.anchor = anchor;
         popup.setLngLat(popup.getLngLat());

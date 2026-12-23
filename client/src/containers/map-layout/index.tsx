@@ -6,6 +6,7 @@ import { MobileMenu, MobileMenuArea } from "@/containers/mobile-menu";
 import { AnalysisMobileNav } from "@/containers/mobile-nav/analysis-mobile-nav";
 import { MapMobileNav } from "@/containers/mobile-nav/map-mobile-nav";
 import MobileResultsView from "@/containers/mobile-results-view";
+import MobileSpeciesView from "@/containers/species/mobile-view";
 import TopBar from "@/containers/top-bar";
 
 type MapLayoutProps =
@@ -31,6 +32,7 @@ export default function MapLayout({
                 <Suspense>
                   <MapContainer />
                   <MobileDataView />
+                  <MobileSpeciesView />
                   <MobileResultsView />
                   <MapMobileNav />
                   <AnalysisMobileNav />
