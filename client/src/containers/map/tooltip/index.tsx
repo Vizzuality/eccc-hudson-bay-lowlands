@@ -27,7 +27,6 @@ import {
   orderEntries,
   rasterEntriesAt,
 } from "@/containers/map/tooltip/utils";
-import { speciesListAtom } from "@/containers/species/store";
 import { useCloseSpeciesList } from "@/containers/species/use-close-species-list";
 import { parseHexagon } from "@/containers/species/utils";
 import { useHblAreaRaw } from "@/hooks/use-hbl-area";
@@ -69,8 +68,6 @@ const MapTooltip = () => {
   const { mapStatus } = useMapStatus();
   const { layersSettings } = useSyncLayersSettings();
   const [interactiveLayer, setInteractiveLayer] = useAtom(interactiveLayerAtom);
-  const [speciesList, setSpeciesList] = useAtom(speciesListAtom);
-  const isSpeciesListOpen = speciesList !== null;
   useCloseSpeciesList();
   const { getTranslation } = useApiTranslation();
   const { data: hblArea } = useHblAreaRaw();
@@ -168,20 +165,10 @@ const MapTooltip = () => {
         }
 
         const { interactionConfig } = meta;
-        const isSpeciesRichness = interactionConfig.type === "species-richness";
-        const clickedFeature = isSpeciesRichness
-          ? featureAt(styleFeatures, clickPoint)
-          : styleFeatures[0];
-
-        if (isSpeciesListOpen && isSpeciesRichness) {
-          setSpeciesList(
-            parseHexagon(clickedFeature.properties ?? {}, {
-              dataLayerId: meta.dataLayerId,
-              styleId,
-            }),
-          );
-          continue;
-        }
+        const clickedFeature =
+          interactionConfig.type === "species-richness"
+            ? featureAt(styleFeatures, clickPoint)
+            : styleFeatures[0];
 
         const legendItems =
           meta.legendConfig?.type === "basic" ? meta.legendConfig.items : null;
@@ -245,8 +232,6 @@ const MapTooltip = () => {
       setInteractiveLayer,
       mapStatus,
       hblArea,
-      isSpeciesListOpen,
-      setSpeciesList,
     ],
   );
 
