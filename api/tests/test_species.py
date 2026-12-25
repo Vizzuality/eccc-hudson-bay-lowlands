@@ -1,8 +1,13 @@
 """Tests for the species lookup endpoints."""
 
+import io
 import json
+from types import SimpleNamespace
 
+import boto3
 import pytest
+from botocore.response import StreamingBody
+from botocore.stub import Stubber
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -19,12 +24,22 @@ def write_lookup(tmp_path, entries):
     return path
 
 
+IMAGE_REQUEST = {"Bucket": "test-bucket", "Key": "data/processed/species_images/A.webp"}
+
+
+@pytest.fixture
+def s3_stub(monkeypatch):
+    s3 = boto3.client("s3", region_name="ca-central-1", aws_access_key_id="x", aws_secret_access_key="x")
+    monkeypatch.setattr(species_service, "get_s3_client", lambda: s3)
+    with Stubber(s3) as stubber:
+        yield stubber
+        stubber.assert_no_pending_responses()
+
+
 @pytest.fixture
 def proxied_client(tmp_path, monkeypatch):
-    (tmp_path / "A.webp").write_bytes(b"webp-bytes")
     lookup = write_lookup(tmp_path, {"A": {"en": "Wolf", "fr": "Loup", "gbifKey": 1, "image": IMAGE}})
-    monkeypatch.setattr(species_service, "IMAGES_DIR", tmp_path)
-    monkeypatch.setattr(species_service, "SPECIES", load_species(lookup, tmp_path))
+    monkeypatch.setattr(species_service, "SPECIES", load_species(lookup))
     app = FastAPI(root_path="/api")
     app.include_router(species_router.router, prefix="/species")
     return TestClient(app)
@@ -50,36 +65,46 @@ def test_blank_and_repeated_keys_do_not_count_towards_the_limit(client):
 
 def test_load_species_maps_nullable_fields(tmp_path):
     lookup = write_lookup(tmp_path, {"A": {"en": None, "fr": "Loup", "gbifKey": None, "image": None}})
-    assert load_species(lookup, tmp_path)["A"].model_dump() == {
+    assert load_species(lookup)["A"].model_dump() == {
         "name": {"en": None, "fr": "Loup"},
         "gbif_key": None,
         "image": None,
     }
 
 
-def test_load_species_drops_image_without_thumbnail(tmp_path):
-    (tmp_path / "A.webp").write_bytes(b"webp-bytes")
+def test_load_species_builds_image_url_from_key(tmp_path):
     entry = {"en": None, "fr": None, "gbifKey": 1, "image": IMAGE}
-    index = load_species(write_lookup(tmp_path, {"A": entry, "B": entry}), tmp_path)
-    assert index["A"].image.model_dump() == {
+    assert load_species(write_lookup(tmp_path, {"A": entry}))["A"].image.model_dump() == {
         "url": "/species/images/A.webp",
         "license": None,
         "rights_holder": "Ada",
         "source": "https://example.org/a.jpg",
     }
-    assert index["B"].image is None
 
 
 def test_load_species_fails_when_lookup_is_missing(tmp_path):
     with pytest.raises(RuntimeError, match="not found"):
-        load_species(tmp_path / "missing.json", tmp_path)
+        load_species(tmp_path / "missing.json")
 
 
-def test_image_loads_behind_proxy_root_path(proxied_client):
+def test_image_is_read_from_s3_behind_proxy_root_path(proxied_client, s3_stub):
+    body = StreamingBody(io.BytesIO(b"webp-bytes"), len(b"webp-bytes"))
+    s3_stub.add_response("get_object", {"Body": body}, IMAGE_REQUEST)
     response = proxied_client.get("/species/images/A.webp")
     assert response.status_code == 200
+    assert response.content == b"webp-bytes"
     assert response.headers["content-type"] == "image/webp"
     assert response.headers["cache-control"] == "public, max-age=604800"
+
+
+def test_image_missing_from_s3_returns_404(proxied_client, s3_stub):
+    s3_stub.add_client_error("get_object", "NoSuchKey", http_status_code=404, expected_params=IMAGE_REQUEST)
+    assert proxied_client.get("/species/images/A.webp").status_code == 404
+
+
+def test_image_returns_503_without_bucket(proxied_client, monkeypatch):
+    monkeypatch.setattr(species_router, "get_settings", lambda: SimpleNamespace(s3_bucket_name=""))
+    assert proxied_client.get("/species/images/A.webp").status_code == 503
 
 
 def test_unknown_image_returns_404(client):

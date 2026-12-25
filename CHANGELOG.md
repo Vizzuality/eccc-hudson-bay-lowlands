@@ -10,7 +10,7 @@ Releases are tagged `rc-vX.Y.Z` and deploy to staging (see [Deployment](docs/DEP
 
 ### Added
 
-- API: `GET /species` returns species common names and GBIF keys, and `GET /species/images/{key}.webp` serves photo thumbnails (the photos are not added yet, so `image` is null)
+- API: `GET /species` returns species common names and GBIF keys, and `GET /species/images/{key}.webp` serves photo thumbnails from the S3 bucket
 - GBIF Species Richness: the map tooltip shows the number of species and a bar per kingdom, and "View all" opens a searchable list of the species in the hexagon, which is outlined on the map; during an analysis the list opens in the Datasets panel, beside the results
 
 ### Changed

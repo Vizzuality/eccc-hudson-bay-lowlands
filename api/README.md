@@ -84,7 +84,7 @@ uv run uvicorn main:app --host 0.0.0.0 --port 8000
 | `GET /species?keys=A,B` | Common names, GBIF key and photo credit per species key. Unknown keys are left out; more than 500 different keys returns 422 |
 | `GET /species/images/{key}.webp` | Photo thumbnail. `image` is null in `GET /species` when a species has none |
 
-The data comes from `data/gbif_species.json` and `data/species_images/`, both loaded at startup and produced by `data-processing/notebooks/05_gbif_richness.ipynb`.
+The names and photo credits come from `data/gbif_species.json`, loaded at startup. The thumbnails are read from `s3://{S3_BUCKET_NAME}/data/processed/species_images/`. Both are produced by `data-processing/notebooks/05_gbif_richness.ipynb`.
 
 ### Seeding (authenticated)
 
