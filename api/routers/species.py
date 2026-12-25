@@ -2,9 +2,10 @@
 
 from typing import Annotated
 
+from botocore.exceptions import ClientError
 from fastapi import APIRouter, HTTPException, Query, Response
-from fastapi.responses import FileResponse
 
+from config import get_settings
 from schemas.species import Species
 from services import species as species_service
 
@@ -39,20 +40,32 @@ def get_species(
 @router.get(
     "/images/{key}.webp",
     summary="Species photo thumbnail",
-    response_class=FileResponse,
+    response_class=Response,
     responses={
         200: {"content": {"image/webp": {}}, "description": "WebP thumbnail"},
         404: {"description": "The species is unknown or has no photo"},
+        503: {"description": "S3 bucket not configured"},
     },
 )
-def get_species_image(key: str) -> FileResponse:
-    """Return the thumbnail of a species that has one."""
+def get_species_image(key: str) -> Response:
+    """Return the thumbnail of a species that has one, read from S3."""
     species = species_service.SPECIES.get(key)
     if species is None or species.image is None:
         raise HTTPException(status_code=404, detail="Species image not found")
 
-    return FileResponse(
-        species_service.IMAGES_DIR / f"{key}.webp",
+    bucket = get_settings().s3_bucket_name
+    if not bucket:
+        raise HTTPException(status_code=503, detail="S3 bucket not configured")
+
+    try:
+        obj = species_service.get_s3_client().get_object(Bucket=bucket, Key=f"{species_service.IMAGES_PREFIX}/{key}.webp")
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "NoSuchKey":
+            raise HTTPException(status_code=404, detail="Species image not found") from error
+        raise
+
+    return Response(
+        content=obj["Body"].read(),
         media_type="image/webp",
         headers={"Cache-Control": "public, max-age=604800"},
     )
